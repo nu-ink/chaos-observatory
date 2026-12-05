@@ -63,7 +63,7 @@ The deterministic `analyze/` layer remains the main observatory path. The ML lay
 
 ```text
       Public Sources
-   (RSS feeds, alerts)
+ (RSS/Atom feed URLs)
             |
             v
        Ingest Layer
@@ -143,7 +143,7 @@ Install dependencies:
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Important runtime and ML dependencies include:
@@ -160,7 +160,7 @@ Important runtime and ML dependencies include:
 
 RSS feeds live in `ingest/sources.yaml`.
 
-The current registry has 60 enabled sources across global news, central-bank updates, humanitarian feeds, business/startup feeds, technology feeds, and selected high-volume public aggregators. Each source declares an ID, label, region, category, enabled flag, and feed URLs.
+The registry includes global news, central-bank updates, humanitarian feeds, business/startup feeds, technology feeds, and selected high-volume public aggregators. Check the `enabled` flag in the registry for the current set. Each source declares an ID, label, region, category, enabled flag, and feed URLs.
 
 Project-level settings live in `config/chaos.yaml`, including:
 
@@ -172,7 +172,7 @@ Project-level settings live in `config/chaos.yaml`, including:
 - retention defaults
 - scheduling-oriented defaults
 
-## Running The Pipeline
+`run_pipeline.py` passes its own source path, output directories, and report windows as command-line arguments. Editing `config/chaos.yaml` alone does not override those runner arguments.
 
 Run a full cycle from the repository root:
 
@@ -187,7 +187,7 @@ The runner performs:
 3. deterministic analysis
 4. weekly report generation
 
-Some analyzers may return `insufficient_docs` until enough baseline partitions exist. The pipeline treats that as a warning for analyzer steps that explicitly report incomplete data.
+Some analyzers report insufficient data until enough baseline partitions exist. The runner treats an analysis step that returns exit code `2` as incomplete and continues; other nonzero analysis return codes fail the run.
 
 ## Manual Pipeline
 
@@ -391,10 +391,11 @@ python hold/retention.py \
 
 ## Tests And Validation
 
-Run the full test suite:
+From the repository root, activate the virtual environment and install the test dependency in addition to the runtime dependencies:
 
 ```bash
-pytest
+python -m pip install 'pytest>=8.0.0'
+python -m pytest
 ```
 
 Current coverage includes:
@@ -435,13 +436,9 @@ The current pre-commit file points at local virtual-environment executables. Che
 
 ## Operational Notes
 
-`systemd/chaos-observatory.service.ini` is a hardened oneshot service template. Before installing it, update machine-specific paths such as:
+`systemd/chaos-observatory.service.ini` is a hardened oneshot service template, not a timer. Before installing it as `chaos-observatory.service`, review the `User`, `Group`, `WorkingDirectory`, environment paths, and `ReadWritePaths`. Create the writable directories and grant the service account access. Use a separate timer if you want recurring runs.
 
-- `WorkingDirectory`
-- `VIRTUAL_ENV`
-- `ReadWritePaths`
-
-`run_15min.sh` is a lightweight helper for short-interval local runs.
+`run_15min.sh` runs ingestion, normalization, and frequency drift once. With the virtual environment at `.venv`, run it from the repository root with `BASE_DIR="$PWD" bash run_15min.sh`. The script does not schedule itself.
 
 ## Design Direction
 
