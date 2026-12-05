@@ -4,8 +4,8 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 ## P0 — Build and regression gate
 
-- [ ] **Correct GitHub Actions and Python compatibility.** Align the CI matrix with the project's Python 3.11+ requirement; run lint and pytest on 3.11 and 3.12. Bootstrap test prerequisites and verify an actual GitHub Actions run.
-- [ ] **Run the complete regression test suite.** Repeat from a clean checkout on the CI matrix and record commit, versions, and results. Prior evidence: 58 passed on Python 3.12 after creating runtime directories; the CI gate and Python 3.11 run remain outstanding.
+- [ ] **Correct GitHub Actions and Python compatibility.** Align the CI matrix with the project's Python 3.11+ requirement; run lint and pytest on 3.11 and 3.12. The workflow now bootstraps runtime directories, and its commands pass locally on both matrix versions; verify the first hosted Actions run before closing.
+- [ ] **Run the complete regression test suite.** Repeat from a clean checkout on the CI matrix and record commit, versions, and results. Latest local evidence: 59 passed on each of Python 3.11 and 3.12 using the workflow test commands; hosted matrix results are still to be verified.
 
 ## P1 — Core reliability and operations
 

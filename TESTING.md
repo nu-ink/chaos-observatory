@@ -17,7 +17,11 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q
 
 Repeat with Python 3.11 in a separate environment. The three runtime directories are currently needed by the health-check test. Model-download restrictions above keep Hugging Face offline; this is not a general-purpose network sandbox. Use synthetic XML and mock feed HTTP in automated tests.
 
-**Recorded baseline:** Before feed additions, 54 passed on Python 3.12; after the four feed tests, 58 passed with one pre-existing deprecation warning. Both runs required the runtime directories. This does not establish a green CI run or a Python 3.11 result.
+**Recorded baseline:** Before feed additions, 54 passed on Python 3.12; after the four feed tests, 58 passed with one pre-existing deprecation warning. Both runs required the runtime directories. The CI patch later passed 59 tests locally on both Python 3.11.18 and 3.12.16 after setup, including the new workflow contract test. Hosted CI is a separate check.
+
+## GitHub Actions
+
+The [workflow](.github/workflows/pylint.yml) runs on pushes and pull requests and can be launched manually. Both matrix jobs install the offline suite's dependencies, lint tracked Python files for syntax and undefined-name errors, create the runtime directories, and run pytest. The narrow lint selection is not a full style audit. The CI dependency set does not install embedding models or run a PostgreSQL server.
 
 ## Acceptance criteria
 
