@@ -46,6 +46,45 @@ sources:
     feeds:
       - url: "https://reliefweb.int/updates/rss.xml"
 
+  # The collector uses kind: rss for both RSS and Atom feeds.
+  - id: usgs_earthquakes_m45
+    label: "USGS - Magnitude 4.5+ Earthquakes (Past 7 Days)"
+    kind: rss
+    region: global
+    category: disaster.earthquake
+    enabled: true
+    feeds:
+      - url: "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.atom"
+
+  # Credit AllAfrica and link to https://allafrica.com/africa/ if displaying headlines.
+  - id: allafrica_africa
+    label: "AllAfrica - Africa News"
+    kind: rss
+    region: africa
+    category: news.regional
+    enabled: true
+    feeds:
+      - url: "https://allafrica.com/tools/headlines/rdf/africa/headlines.rdf"
+
+  # Preserve the original article link when displaying MercoPress updates.
+  - id: mercopress_latin_america
+    label: "MercoPress - Latin America"
+    kind: rss
+    region: latin_america
+    category: news.regional
+    enabled: true
+    feeds:
+      - url: "https://en.mercopress.com/rss/latin-america"
+
+  - id: boj_updates
+    label: "Bank of Japan - What's New"
+    kind: rss
+    region: asia
+    category: financial.central_bank
+    enabled: true
+    feeds:
+      - url: "https://www.boj.or.jp/en/rss/whatsnew.xml"
+
   - id: cnn_world
     label: "CNN.com - RSS Channel - World"
     kind: rss
