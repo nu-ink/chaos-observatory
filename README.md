@@ -17,6 +17,15 @@ Example signal chains the system is meant to observe:
 - Political unrest -> currency pressure -> capital flight
 - Disease outbreak -> news saturation -> public fatigue -> silence risk
 
+## Project Documentation
+
+- [Roadmap](ROADMAP.md): priorities and completion criteria.
+- [Changelog](CHANGELOG.md): completed changes and verification.
+- [Known Issues](KNOWN_ISSUES.md): verified defects and technical debt.
+- [Architecture](ARCHITECTURE.md): components, data flow and deployment boundaries.
+- [Testing](TESTING.md): test commands and acceptance criteria.
+- [Research](RESEARCH.md): experimental methods and hypotheses.
+
 ## Current Build
 
 The working build has five main layers:
@@ -173,6 +182,8 @@ Project-level settings live in `config/chaos.yaml`, including:
 - scheduling-oriented defaults
 
 `run_pipeline.py` passes its own source path, output directories, and report windows as command-line arguments. Editing `config/chaos.yaml` alone does not override those runner arguments.
+
+## Running The Pipeline
 
 Run a full cycle from the repository root:
 
