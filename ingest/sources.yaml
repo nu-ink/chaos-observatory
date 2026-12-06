@@ -144,7 +144,7 @@ sources:
     kind: rss
     region: global
     category: news.community
-    enabled: true
+    enabled: false
     feeds:
       - url: "https://www.reddit.com/r/worldnews/.rss"
 
@@ -234,7 +234,7 @@ sources:
     kind: rss
     region: global
     category: news.aggregator
-    enabled: true
+    enabled: false
     feeds:
       - url: "https://news.yahoo.com/rss/mostviewed"
 
@@ -261,7 +261,7 @@ sources:
     kind: rss
     region: global
     category: startup.venture
-    enabled: true
+    enabled: false
     feeds:
       - url: "https://avc.com/feed/"
 
@@ -396,7 +396,7 @@ sources:
     kind: rss
     region: global
     category: startup.business
-    enabled: true
+    enabled: false
     feeds:
       - url: "http://feeds.feedburner.com/smartpassiveincome"
 
@@ -464,209 +464,3 @@ sources:
       - url: "https://feld.com/archives/tag/blog/feed"
 
 
-  - id: avc
-    label: "AVC"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: true
-    feeds:
-      - url: "https://avc.com/feed/"
-
-  - id: both_sides_table
-    label: "Both Sides of the Table - Medium"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: false
-    feeds:
-      - url: "https://bothsidesofthetable.com/feed"
-
-  - id: entrepreneur
-    label: "Entrepreneur"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: true
-    feeds:
-      - url: "http://feeds.feedburner.com/entrepreneur/latest"
-
-  - id: feld_thoughts
-    label: "Feld Thoughts"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: true
-    feeds:
-      - url: "https://feld.com/feed"
-
-  - id: forbes_entrepreneurs
-    label: "Forbes - Entrepreneurs"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: false
-    feeds:
-      - url: "https://www.forbes.com/entrepreneurs/feed/"
-
-  - id: garyvee
-    label: "GaryVee"
-    kind: rss
-    region: global
-    category: startup.video
-    enabled: true
-    feeds:
-      - url: "https://www.youtube.com/feeds/videos.xml?user=GaryVaynerchuk"
-
-  - id: hacker_news_frontpage
-    label: "Hacker News: Front Page"
-    kind: rss
-    region: global
-    category: startup.tech
-    enabled: true
-    feeds:
-      - url: "https://hnrss.org/frontpage"
-
-  - id: inc_com
-    label: "Inc.com"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: true
-    feeds:
-      - url: "https://www.inc.com/rss/"
-
-  - id: inside_intercom
-    label: "Inside Intercom"
-    kind: rss
-    region: global
-    category: startup.general
-    enabled: true
-    feeds:
-      - url: "https://www.intercom.com/blog/feed"
-
-  - id: marie_forleo
-    label: "Marie Forleo"
-    kind: rss
-    region: global
-    category: startup.video
-    enabled: true
-    feeds:
-      - url: "https://www.youtube.com/feeds/videos.xml?user=marieforleo"
-
-  - id: masters_of_scale
-    label: "Masters of Scale with Reid Hoffman"
-    kind: rss
-    region: global
-    category: startup.podcast
-    enabled: true
-    feeds:
-      - url: "https://rss.art19.com/masters-of-scale"
-
-  - id: paul_graham_essays
-    label: "Paul Graham: Essays"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: true
-    feeds:
-      - url: "http://www.aaronsw.com/2002/feeds/pgessays.rss"
-
-  - id: product_hunt
-    label: "Product Hunt — The best new products, every day"
-    kind: rss
-    region: global
-    category: startup.tech
-    enabled: true
-    feeds:
-      - url: "https://www.producthunt.com/feed"
-
-  - id: quick_sprout
-    label: "Quick Sprout"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: true
-    feeds:
-      - url: "https://www.quicksprout.com/rss"
-
-  - id: small_business_trends
-    label: "Small Business Trends"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: true
-    feeds:
-      - url: "https://feeds2.feedburner.com/SmallBusinessTrends"
-
-  - id: smart_passive_income
-    label: "Smart Passive Income"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: true
-    feeds:
-      - url: "http://feeds.feedburner.com/smartpassiveincome"
-
-  - id: springwise
-    label: "Springwise"
-    kind: rss
-    region: global
-    category: startup.business
-    enabled: false
-    feeds:
-      - url: "https://www.springwise.com/feed"
-
-  - id: steve_blank
-    label: "Steve Blank"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: true
-    feeds:
-      - url: "https://steveblank.com/feed/"
-
-  - id: startup_junkies_podcast
-    label: "The Startup Junkies Podcast"
-    kind: rss
-    region: global
-    category: startup.podcast
-    enabled: true
-    feeds:
-      - url: "https://startupjunkie.libsyn.com/rss"
-
-  - id: tim_ferriss_show
-    label: "The Tim Ferriss Show"
-    kind: rss
-    region: global
-    category: startup.podcast
-    enabled: true
-    feeds:
-      - url: "https://rss.art19.com/tim-ferriss-show"
-
-  - id: this_week_in_startups_video
-    label: "This Week in Startups - Video"
-    kind: rss
-    region: global
-    category: startup.general
-    enabled: true
-    feeds:
-      - url: "http://feeds.feedburner.com/twistvid"
-
-  - id: venturebeat
-    label: "VentureBeat"
-    kind: rss
-    region: global
-    category: startup.tech
-    enabled: true
-    feeds:
-      - url: "https://feeds.feedburner.com/venturebeat/SZYF"
-
-  - id: feld_thoughts_blog
-    label: "blog – Feld Thoughts"
-    kind: rss
-    region: global
-    category: startup.venture
-    enabled: true
-    feeds:
-      - url: "https://feld.com/archives/tag/blog/feed"
