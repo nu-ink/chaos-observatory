@@ -17,11 +17,24 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q
 
 Repeat with Python 3.11 in a separate environment. The three runtime directories are currently needed by the health-check test. Model-download restrictions above keep Hugging Face offline; this is not a general-purpose network sandbox. Use synthetic XML and mock feed HTTP in automated tests.
 
-**Recorded baseline:** Before feed additions, 54 passed on Python 3.12; after the four feed tests, 58 passed with one pre-existing deprecation warning. Both runs required the runtime directories. The CI patch later passed 59 tests locally on both Python 3.11.18 and 3.12.16 after setup, including the new workflow contract test. Hosted CI is a separate check.
+**Recorded baseline:** Before feed additions, 54 passed on Python 3.12; after the four feed tests, 58 passed with one pre-existing deprecation warning. Both runs required the runtime directories. The CI patch later passed 59 tests locally on both Python 3.11.18 and 3.12.16 after setup, including the new workflow contract test. The [first hosted matrix run](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890) confirmed the same 59 passes on each version.
 
 ## GitHub Actions
 
 The [workflow](.github/workflows/pylint.yml) runs on pushes and pull requests and can be launched manually. Both matrix jobs install the offline suite's dependencies, lint tracked Python files for syntax and undefined-name errors, create the runtime directories, and run pytest. The narrow lint selection is not a full style audit. The CI dependency set does not install embedding models or run a PostgreSQL server.
+
+## Packaging regression (CO-PKG-001)
+
+Use the activated virtual environment from the local setup above:
+
+```bash
+python -m pip install -e '.[dev]'
+WHEELS=$(mktemp -d)
+python -m pip wheel --no-deps --wheel-dir "$WHEELS" .
+CHAOS_TEST_WHEEL_DIR="$WHEELS" python -m pytest -q tests/test_packaging.py
+```
+
+The editable-install command resolves the project's declared dependencies. CI installs the offline suite's dependencies separately and uses `--no-deps` for the editable-install smoke test so it does not download the optional-to-testing ML stack. Both CI jobs build a standard wheel and run the artifact test against it. The wheel includes the allowed Python packages and static source/schema files, not runtime data, databases or logs. Repository-specific orchestration and deployment files still run from the checkout.
 
 ## Acceptance criteria
 

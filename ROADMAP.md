@@ -4,10 +4,12 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 ## P0 — Build and regression gate
 
-- [ ] **Correct GitHub Actions and Python compatibility.** Align the CI matrix with the project's Python 3.11+ requirement; run lint and pytest on 3.11 and 3.12. The workflow now bootstraps runtime directories, and its commands pass locally on both matrix versions; verify the first hosted Actions run before closing.
-- [ ] **Run the complete regression test suite.** Repeat from a clean checkout on the CI matrix and record commit, versions, and results. Latest local evidence: 59 passed on each of Python 3.11 and 3.12 using the workflow test commands; hosted matrix results are still to be verified.
+- [x] **Correct GitHub Actions and Python compatibility.** The hosted matrix ran lint and pytest on Python 3.11 and 3.12. [Verification](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890).
+- [x] **Run the complete regression test suite.** Hosted baseline for commit `74db414`: 59 passed on both Python 3.11.18 and 3.12.16. [Verification](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890).
 
 ## P1 — Core reliability and operations
+
+- **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.
 
 - [ ] **Audit the existing architecture and technical debt.** Trace stage inputs/outputs, configuration ownership, service entry points, and storage boundaries. Record findings and next decisions in [Architecture](ARCHITECTURE.md) and [Known Issues](KNOWN_ISSUES.md).
 - [ ] **Test end-to-end pipeline execution.** Run fixtures through the real orchestrator with temporary paths; verify normalized data, analyzer behavior and report output without network or production storage.

@@ -39,10 +39,16 @@ jobs:
             requests feedparser PyYAML python-dateutil filelock \
             numpy pandas scipy scikit-learn faiss-cpu ruptures \
             SQLAlchemy vaderSentiment textblob regex
+      - name: Verify editable install and build the wheel
+        run: |
+          python -m pip install --no-deps -e '.[dev]'
+          python -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/chaos-wheel" .
       - name: Check syntax and undefined names
         run: |
           git ls-files -z -- '*.py' | xargs -0 python -m flake8 --select E9,F63,F7,F82
       - name: Run the full regression suite
+        env:
+          CHAOS_TEST_WHEEL_DIR: ${{ runner.temp }}/chaos-wheel
         run: |
           mkdir -p data/raw data/normalized reports
           python -m pytest -q

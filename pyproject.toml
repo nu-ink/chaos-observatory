@@ -21,6 +21,25 @@ dev = [
   "pytest>=8.0.0",
 ]
 
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "analyze",
+  "chaos_observatory", "chaos_observatory.*",
+  "ingest",
+  "ml",
+  "report",
+  "storage",
+]
+namespaces = false
+
+[tool.setuptools.package-data]
+ingest = ["sources.yaml", "sources_retry.yaml"]
+storage = ["schema.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
