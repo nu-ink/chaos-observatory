@@ -22,6 +22,22 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 - [ ] **Assess existing machine learning components.** Compare each experiment against a simple baseline on held-out evidence; document metrics, data and limitations in [Research](RESEARCH.md).
 
+## P2 — AI/ML engineering integration (planned)
+
+Preserve the deterministic observatory as the default. ML outputs are experimental observations, not forecasts or causal claims. Build in dependency order after P1 reliability gates; use optional dependency groups and keep offline tests independent of live feeds and model downloads.
+
+- [ ] **CO-ML-001 — Data engineering:** consolidate SQL/SQLite import, pandas/NumPy feature generation and ETL contracts; version datasets and feature schemas; test idempotency, missing values, deduplication, timestamp handling and temporal leakage.
+- [ ] **CO-ML-002 — Scikit-learn baselines:** evaluate Isolation Forest for anomalies, clustering and a labeled text classification baseline; use chronological splits, source-aware deduplication and held-out evaluation; report precision, recall, F1, false alert rate and limitations.
+- [ ] **CO-ML-003 — MLflow lifecycle:** track parameters, metrics, dataset fingerprints, code revisions and artifacts; register versioned models, document promotion criteria and test rollback. Use local tracking initially; do not load untrusted serialized models.
+- [ ] **CO-ML-004 — PyTorch deep learning:** implement a 1D CNN and LSTM over historical signal windows and compare against simple baselines for anomaly detection; evaluate only when enough historical data exists. Record CPU/GPU runtime, memory, reproducibility and ablation results.
+- [ ] **CO-ML-005 — Transformers:** validate existing sentence-transformer embeddings and semantic linking; evaluate a transformer text classifier against classical baselines using human-reviewed labels; pin model revisions and test offline with fixtures.
+- [ ] **CO-ML-006 — FastAPI/REST:** expose read-only health, signals, model metadata and validated inference endpoints; add request schemas, authentication for nonlocal access, input limits, error handling and contract tests. Return model version and evidence with results.
+- [ ] **CO-ML-007 — Docker:** build reproducible nonroot CPU images with optional GPU variant; separate persistent data from images, pin dependencies, run smoke and security checks.
+- [ ] **CO-ML-008 — Kubernetes/Helm:** package API deployment, scheduled ingestion jobs and persistent model/data storage; include probes, resource requests/limits, secrets references and optional GPU scheduling. Avoid concurrent SQLite writers; evaluate a shared SQL backend before scaling writes. Validate Helm lint/template, deployment smoke tests and rollback.
+- [ ] **CO-ML-009 — Integrated validation:** run fixture-to-feature-to-training-to-registry-to-API tests; measure throughput, p95 inference latency, model quality, resource utilization and recovery; compare CPU and available GPU configurations. Keep unvalidated models out of default production path.
+
+Each item requires tests, documented reproducible commands and relevant updates to Architecture, Testing, Research and Changelog when implemented. Do not claim a model improves on the baseline without measured evidence.
+
 ## P3 — Coverage
 
 - [ ] **Expand geographic and news coverage.** The first four additions (USGS, AllAfrica, MercoPress, Bank of Japan) are complete. Before the next batch, address duplicate polling and review region balance, terms and attribution. GDACS and CNA Asia remain candidates, not enabled feeds.
