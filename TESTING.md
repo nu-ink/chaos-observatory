@@ -36,6 +36,12 @@ CHAOS_TEST_WHEEL_DIR="$WHEELS" python -m pytest -q tests/test_packaging.py
 
 The editable-install command resolves the project's declared dependencies. CI installs the offline suite's dependencies separately and uses `--no-deps` for the editable-install smoke test so it does not download the optional-to-testing ML stack. Both CI jobs build a standard wheel and run the artifact test against it. The wheel includes the allowed Python packages and static source/schema files, not runtime data, databases or logs. Repository-specific orchestration and deployment files still run from the checkout.
 
+## Source-health pipeline regression (CO-ING-001)
+
+Run `python -m pytest -q tests/test_pipeline_source_health.py` from the checkout. The test runs the real runner with mocked HTTP and temporary data/report paths. It checks healthy, valid-empty, partial, malformed, no-source and total-outage cases, including preservation of existing same-day raw, normalized and report files after failure. It does not depend on live feeds or require model downloads.
+
+A `collector_done` summary reports `status`, `attempted`, `succeeded`, `failed` and `total_written`. Status is `ok`, `empty`, `partial`, `failed` (all attempts failed) or `no_sources`. The CLI exits nonzero for the last two; a partial outage can still produce a report from usable feed results. A prior report remains on disk when a cycle fails. Consumers should check exit status and freshness rather than file existence alone.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |

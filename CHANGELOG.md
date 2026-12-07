@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-07
+
+- CO-ING-001: Stop the deterministic pipeline before normalization or report generation when no feed is usable. Report attempted, successful and failed feed counts. Valid empty feeds and partial outages still proceed. Added offline pipeline tests for populated, empty, partial, malformed, unconfigured and total-outage cases. The baseline reproduced a false success with existing raw data; the patched suite passed all 69 tests on Python 3.11 and 3.12. Performance was not measured.
+
 ## 2026-12-06
 
 - CO-PKG-001: Configured setuptools package discovery, excluded runtime data and logs from wheels, and added editable-install and wheel validation to CI on Python 3.11 and 3.12.

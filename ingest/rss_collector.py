@@ -164,12 +164,15 @@ def main(argv=None) -> int:
     print(json.dumps({"event": "collector_start", **run_meta}, ensure_ascii=False))
 
     total_written = 0
+    attempted = 0
+    succeeded = 0
 
     for src in sources:
         if src.kind != "rss":
             continue
 
         for feed in src.feeds:
+            attempted += 1
             try:
                 parsed = fetch_feed(
                     feed.url, timeout_sec=timeout_sec, user_agent=user_agent
@@ -192,7 +195,12 @@ def main(argv=None) -> int:
                         file=sys.stderr,
                     )
 
-                entries = list(parsed.get("entries", []))[:max_items]
+                parsed_entries = list(parsed.get("entries", []))
+                if not parsed_entries and (
+                    not parsed.get("version") or getattr(parsed, "bozo", False)
+                ):
+                    raise ValueError("Response is not a valid empty RSS or Atom feed")
+                entries = parsed_entries[:max_items]
 
                 rows = []
                 for e in entries:
@@ -213,6 +221,7 @@ def main(argv=None) -> int:
                 out_path = out_base / f"{src.id}.jsonl"
                 written = write_jsonl(out_path, rows)
                 total_written += written
+                succeeded += 1
 
                 print(
                     json.dumps(
@@ -246,17 +255,33 @@ def main(argv=None) -> int:
 
             time.sleep(max(args.sleep, 0.0))
 
+    failed = attempted - succeeded
+    if not attempted:
+        status = "no_sources"
+    elif not succeeded:
+        status = "failed"
+    elif failed:
+        status = "partial"
+    elif not total_written:
+        status = "empty"
+    else:
+        status = "ok"
+
     print(
         json.dumps(
             {
                 "event": "collector_done",
+                "status": status,
+                "attempted": attempted,
+                "succeeded": succeeded,
+                "failed": failed,
                 "total_written": total_written,
                 "ts_utc": _utc_now_iso(),
             },
             ensure_ascii=False,
         )
     )
-    return 0
+    return 0 if succeeded else 1
 
 
 if __name__ == "__main__":
