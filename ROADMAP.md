@@ -7,6 +7,8 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 - [x] **Correct GitHub Actions and Python compatibility.** The hosted matrix ran lint and pytest on Python 3.11 and 3.12. [Verification](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890).
 - [x] **Run the complete regression test suite.** Hosted baseline for commit `74db414`: 59 passed on both Python 3.11.18 and 3.12.16. [Verification](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890).
 
+- [x] **CO-002: Isolate health-check regression tests.** Full pytest runs from a fresh checkout without creating runtime directories first. See [Testing](TESTING.md).
+
 ## P1 — Core reliability and operations
 
 - **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.

@@ -32,6 +32,4 @@ def test_ci_matrix_and_regression_gate():
     step = regression_steps[0]
     assert "if" not in step
     assert step.get("continue-on-error", "false") == "false"
-    prepare, run_tests = step["run"].strip().splitlines()
-    assert prepare == "mkdir -p data/raw data/normalized reports"
-    assert run_tests == "python -m pytest -q"
+    assert step["run"].strip() == "python -m pytest -q"

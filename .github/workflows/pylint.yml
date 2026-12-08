@@ -49,6 +49,4 @@ jobs:
       - name: Run the full regression suite
         env:
           CHAOS_TEST_WHEEL_DIR: ${{ runner.temp }}/chaos-wheel
-        run: |
-          mkdir -p data/raw data/normalized reports
-          python -m pytest -q
+        run: python -m pytest -q

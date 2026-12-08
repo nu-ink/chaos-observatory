@@ -10,18 +10,21 @@ From the repository root:
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt 'pytest>=8.0.0'
-mkdir -p data/raw data/normalized reports
 python -m pytest -q tests/test_ingest.py tests/test_coverage_feeds.py
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q
 ```
 
-Repeat with Python 3.11 in a separate environment. The three runtime directories are currently needed by the health-check test. Model-download restrictions above keep Hugging Face offline; this is not a general-purpose network sandbox. Use synthetic XML and mock feed HTTP in automated tests.
+Repeat with Python 3.11 in a separate environment. No runtime directory setup is needed for pytest. Model-download restrictions above keep Hugging Face offline; this is not a general-purpose network sandbox. Use synthetic XML and mock feed HTTP in automated tests.
 
 **Recorded baseline:** Before feed additions, 54 passed on Python 3.12; after the four feed tests, 58 passed with one pre-existing deprecation warning. Both runs required the runtime directories. The CI patch later passed 59 tests locally on both Python 3.11.18 and 3.12.16 after setup, including the new workflow contract test. The [first hosted matrix run](https://github.com/nu-ink/chaos-observatory/actions/runs/47532905890) confirmed the same 59 passes on each version.
 
 ## GitHub Actions
 
-The [workflow](.github/workflows/pylint.yml) runs on pushes and pull requests and can be launched manually. Both matrix jobs install the offline suite's dependencies, lint tracked Python files for syntax and undefined-name errors, create the runtime directories, and run pytest. The narrow lint selection is not a full style audit. The CI dependency set does not install embedding models or run a PostgreSQL server.
+The [workflow](.github/workflows/pylint.yml) runs on pushes and pull requests and can be launched manually. Both matrix jobs install the offline suite's dependencies, build the wheel, lint tracked Python files for syntax and undefined-name errors, and run pytest without creating runtime directories in the checkout. The narrow lint selection is not a full style audit. The CI dependency set does not install embedding models or run a PostgreSQL server.
+
+## Clean-checkout health regression (CO-002)
+
+Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_healthcheck.py tests/test_ci_workflow.py`. The health test runs the real CLI checks against a temporary project root with checked-in config, source registry, schema and ML dry-run scripts. SQLite and log probes stay in that root. It also removes one required directory and verifies the CLI reports it and exits nonzero. This change does not alter the real preflight checks: a deployment still needs its configured runtime directories.
 
 ## Packaging regression (CO-PKG-001)
 

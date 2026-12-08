@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-08
+
+- CO-002: Run health-check tests in a temporary project and remove the CI runtime-directory bootstrap. The test uses the real preflight CLI and verifies it still fails when a required directory is missing. The unmodified test failed from a fresh checkout; the updated full suite passed 70 tests on both Python 3.11.18 and 3.12.16, with no checkout runtime directories or database changes. Editable installs, wheel builds and focused lint passed on both versions. Performance was not measured.
+
 ## 2026-12-07
 
 - CO-ING-001: Stop the deterministic pipeline before normalization or report generation when no feed is usable. Report attempted, successful and failed feed counts. Valid empty feeds and partial outages still proceed. Added offline pipeline tests for populated, empty, partial, malformed, unconfigured and total-outage cases. The baseline reproduced a false success with existing raw data; the patched suite passed all 69 tests on Python 3.11 and 3.12. Performance was not measured.
