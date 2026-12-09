@@ -14,7 +14,7 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 - **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.
 
 - [ ] **Audit the existing architecture and technical debt.** Trace stage inputs/outputs, configuration ownership, service entry points, and storage boundaries. Record findings and next decisions in [Architecture](ARCHITECTURE.md) and [Known Issues](KNOWN_ISSUES.md).
-- [ ] **Test end-to-end pipeline execution.** Run fixtures through the real orchestrator with temporary paths; verify normalized data, analyzer behavior and report output without network or production storage.
+- [x] **CO-E2E-001: Test end-to-end pipeline execution.** The offline fixture checks raw and normalized records, all four deterministic analyzers, and weekly report contents. See [Testing](TESTING.md).
 - [ ] **Establish performance baselines.** Record stage times, throughput and peak memory using a fixed fixture and documented environment; compare like for like.
 - [ ] **Implement source health monitoring.** Separate fetch failures from valid empty feeds, stale data, parser warnings and recovered sources; verify alerts with offline fixtures. CO-ING-001 now distinguishes collection outcomes and stops reports on total outages; staleness tracking, recovery and alerting remain open.
 - [ ] **Validate normalization and deduplication.** Define stable article identity and timestamp rules, test reruns and duplicate source entries, and verify the effect on analyzer counts.

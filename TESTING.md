@@ -45,6 +45,10 @@ Run `python -m pytest -q tests/test_pipeline_source_health.py` from the checkout
 
 A `collector_done` summary reports `status`, `attempted`, `succeeded`, `failed` and `total_written`. Status is `ok`, `empty`, `partial`, `failed` (all attempts failed) or `no_sources`. The CLI exits nonzero for the last two; a partial outage can still produce a report from usable feed results. A prior report remains on disk when a cycle fails. Consumers should check exit status and freshness rather than file existence alone.
 
+## Deterministic end-to-end regression (CO-E2E-001)
+
+Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_source_health.py`. The real orchestrator runs against mocked RSS responses and a temporary directory. The populated case verifies 23 articles across two regions and a seeded 20-document baseline, including normalized source IDs, regions, article URLs and the UTC instant represented by the publication timestamp. Check the four analyzer JSON outputs separately from the report: the reporter derives its own results from JSONL. The test asserts a known rising term, a baseline-only term flagged as silent, the expected direction of the sentiment shift, both topic groups, and actual report dates and counts. The one-article case verifies the expected insufficient-data outcomes and the one-document report. Missing scikit-learn is not accepted as an expected skip. These tests do not verify live feeds, ML experiments or performance.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |
@@ -56,4 +60,4 @@ A `collector_done` summary reports `status`, `attempted`, `succeeded`, `failed` 
 | Performance | Fix fixture, commit, settings, Python version and hardware. Record warm-up policy, repeated timings, stage throughput and peak process memory. Compare only matching runs. |
 | Backup and restore | Use a temporary SQLite database and restore to a separate path. Verify integrity, representative queries and row counts; never overwrite the source database. |
 
-The last five rows describe validation targets, not verification claims. Track completion in [Roadmap](ROADMAP.md).
+The table defines validation targets. See the verified offline end-to-end scope above and track remaining work in [Roadmap](ROADMAP.md).

@@ -1,7 +1,8 @@
-"""Offline regression tests for source availability at the pipeline boundary."""
+"""Offline pipeline regressions for source health and deterministic outputs."""
 
 import json
 from datetime import datetime as RealDateTime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -51,9 +52,13 @@ def offline_pipeline(monkeypatch, tmp_path):
     )
     Path("ingest").mkdir()
 
-    def configure(responses):
+    def configure(responses, regions=None):
         sources = [
-            {"id": f"fixture_{index}", "feeds": [{"url": url}]}
+            {
+                "id": f"fixture_{index}",
+                "region": (regions or {}).get(url, "unknown"),
+                "feeds": [{"url": url}],
+            }
             for index, url in enumerate(responses)
         ]
         Path("ingest/sources.yaml").write_text(
@@ -71,14 +76,22 @@ def offline_pipeline(monkeypatch, tmp_path):
     return configure
 
 
-def summary(capsys):
-    return next(
-        data
+def pipeline_events(capsys):
+    return [
+        json.loads(line)
         for line in capsys.readouterr().out.splitlines()
         if line.startswith("{")
-        for data in [json.loads(line)]
-        if data.get("event") == "collector_done"
-    )
+    ]
+
+
+def event_named(events, name):
+    matches = [item for item in events if item.get("event") == name]
+    assert len(matches) == 1, (name, matches)
+    return matches[0]
+
+
+def summary(capsys):
+    return event_named(pipeline_events(capsys), "collector_done")
 
 
 @pytest.mark.parametrize(
@@ -99,9 +112,23 @@ def test_pipeline_keeps_valid_feed_results(offline_pipeline, capsys, responses, 
     assert len(rows) == counts[-1]
     if rows:
         assert json.loads(rows[0])["url"] == ARTICLE
-    result = summary(capsys)
+    events = pipeline_events(capsys)
+    result = event_named(events, "collector_done")
     assert result["status"] == status
     assert tuple(result[k] for k in ("attempted", "succeeded", "failed", "total_written")) == counts
+
+    if status == "ok":
+        for name in ("frequency_drift", "silence_detection", "sentiment_shift"):
+            event = event_named(events, name)
+            assert event.get("error") == "insufficient_docs", event
+            assert (event["docs_current"], event["docs_baseline"]) == (1, 0)
+        convergence = event_named(events, "topic_convergence")
+        assert convergence.get("error") == "insufficient_groups", convergence
+        assert (convergence["groups_found"], convergence["groups_kept"]) == (1, 0)
+        markdown = REPORT.read_text(encoding="utf-8")
+        assert "| Documents (current) | 1 |" in markdown
+        assert "| Documents (baseline) | n/a |" in markdown
+        assert "| fixture_0 | 1 |" in markdown
 
 
 @pytest.mark.parametrize(
@@ -136,3 +163,106 @@ def test_pipeline_stops_before_publishing_without_a_valid_feed(
         assert not RAW.exists()
         assert not NORMALIZED.exists()
         assert not REPORT.exists()
+
+
+def populated_rss(region, count):
+    regional_terms = {
+        "north": ("railway junction", "river crossing"),
+        "south": ("harbor pier", "coastal ferry"),
+    }
+    entries = []
+    for number in range(count):
+        shared = "recovery restored" if number % 2 else "dispatch review"
+        entries.append(
+            f"<item><title>{region} bulletin {number}</title>"
+            f"<link>https://fixture.invalid/{region}/{number}</link>"
+            f"<description>{shared} {regional_terms[region][number % 2]}</description>"
+            "<pubDate>Mon, 07 Dec 2026 06:00:00 -0600</pubDate></item>"
+        )
+    return EMPTY.replace(b"</channel>", ("".join(entries) + "</channel>").encode("utf-8"))
+
+
+def seed_baseline():
+    partition = NORMALIZED.parent / "2026-11-30"
+    partition.mkdir(parents=True)
+    for index, region in enumerate(("north", "south")):
+        source = f"fixture_{index}"
+        rows = [
+            {
+                "source_id": source,
+                "source_label": source,
+                "region": region,
+                "title": f"{region} baseline bulletin {number}",
+                "url": f"https://fixture.invalid/{region}/baseline/{number}",
+                "body_text": "breakwater outage disruption",
+                "published_at_utc": "2026-11-30T12:00:00+00:00",
+            }
+            for number in range(10)
+        ]
+        (partition / f"{source}.jsonl").write_text(
+            "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+        )
+
+
+def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(offline_pipeline, capsys):
+    counts = {"north": 12, "south": 11}
+    seed_baseline()
+    offline_pipeline(
+        {SOURCE_A: populated_rss("north", 12), SOURCE_B: populated_rss("south", 11)},
+        regions={SOURCE_A: "north", SOURCE_B: "south"},
+    )
+
+    assert run_pipeline.main() == 0
+    events = pipeline_events(capsys)
+    collector = event_named(events, "collector_done")
+    assert (collector["status"], collector["total_written"]) == ("ok", 23)
+    for index, (region, count) in enumerate(counts.items()):
+        source = f"fixture_{index}"
+        raw_lines = (RAW / f"{source}.jsonl").read_text(encoding="utf-8").splitlines()
+        assert len(raw_lines) == count
+        rows = [
+            json.loads(line)
+            for line in (NORMALIZED / f"{source}.jsonl").read_text(encoding="utf-8").splitlines()
+        ]
+        assert len(rows) == count
+        assert {(row["source_id"], row["region"]) for row in rows} == {(source, region)}
+        assert {row["url"] for row in rows} == {
+            f"https://fixture.invalid/{region}/{number}" for number in range(count)
+        }
+        assert {parsedate_to_datetime(row["published_at_utc"]) for row in rows} == {
+            RealDateTime(2026, 12, 7, 12, tzinfo=timezone.utc)
+        }
+
+    # The report recomputes its own summaries; check analyzer output separately.
+    drift, silence, sentiment = [
+        event_named(events, name)
+        for name in ("frequency_drift", "silence_detection", "sentiment_shift")
+    ]
+    for result in (drift, silence, sentiment):
+        assert "error" not in result, result
+        meta = result["meta"]
+        assert (meta["docs_current"], meta["docs_baseline"]) == (23, 20)
+        assert (meta["current_start"], meta["current_end"]) == ("2026-12-01", DAY)
+        assert (meta["baseline_start"], meta["baseline_end"]) == ("2026-11-24", "2026-11-30")
+
+    assert "restored" in {row["term"] for row in drift["top_risers"]}
+    assert "breakwater" in {row["term"] for row in silence["global_silence"]}
+    assert sentiment["current"]["pos_rate"] > sentiment["baseline"]["pos_rate"]
+    convergence = event_named(events, "topic_convergence")
+    assert "error" not in convergence, convergence
+    assert convergence["meta"]["docs_analyzed"] == 23
+    assert {row["group"]: row["docs"] for row in convergence["group_stats"]} == counts
+    assert len(convergence["pair_rank"]) == 1
+
+    report = event_named(events, "weekly_report_written")
+    assert (report["docs_current"], report["docs_baseline"]) == (23, 20)
+    markdown = REPORT.read_text(encoding="utf-8")
+    for expected in (
+        "**Report window (UTC):** 2026-12-01 → 2026-12-07",
+        "**Baseline window (UTC):** 2026-11-24 → 2026-11-30",
+        "| Documents (current) | 23 |",
+        "| Documents (baseline) | 20 |",
+        "| fixture_0 | 12 |",
+        "| fixture_1 | 11 |",
+    ):
+        assert expected in markdown
