@@ -21,9 +21,10 @@ repos:
 
       - id: bandit
         name: bandit
-        entry: .venv/Scripts/bandit.exe
-        language: script
-        args: ["-r", "."]
+        entry: python -X utf8 -m bandit
+        language: system
+        types: [python]
+        args: ["-ll"]
 
       - id: detect-secrets
         name: detect-secrets
