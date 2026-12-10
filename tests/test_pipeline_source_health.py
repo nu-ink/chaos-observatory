@@ -182,10 +182,18 @@ def populated_rss(region, count):
     return EMPTY.replace(b"</channel>", ("".join(entries) + "</channel>").encode("utf-8"))
 
 
-def seed_baseline():
+def seed_baseline(regions=None):
+    if regions is None:
+        regions = {
+            "north": (10, "breakwater outage disruption"),
+            "south": (10, "breakwater outage disruption"),
+        }
     partition = NORMALIZED.parent / "2026-11-30"
     partition.mkdir(parents=True)
     for index, region in enumerate(("north", "south")):
+        if region not in regions:
+            continue
+        count, body = regions[region]
         source = f"fixture_{index}"
         rows = [
             {
@@ -194,10 +202,10 @@ def seed_baseline():
                 "region": region,
                 "title": f"{region} baseline bulletin {number}",
                 "url": f"https://fixture.invalid/{region}/baseline/{number}",
-                "body_text": "breakwater outage disruption",
+                "body_text": body,
                 "published_at_utc": "2026-11-30T12:00:00+00:00",
             }
-            for number in range(10)
+            for number in range(count)
         ]
         (partition / f"{source}.jsonl").write_text(
             "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
@@ -266,3 +274,45 @@ def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(offline
         "| fixture_1 | 11 |",
     ):
         assert expected in markdown
+
+
+@pytest.mark.parametrize(
+    ("south_response", "failed"),
+    [(None, 1), (EMPTY, 0)],
+    ids=["south-unavailable", "south-valid-empty"],
+)
+def test_report_distinguishes_partial_collection_from_valid_empty(
+    offline_pipeline, capsys, south_response, failed
+):
+    seed_baseline({"south": (13, "breakwater outage disruption")})
+    offline_pipeline(
+        {SOURCE_A: HEALTHY, SOURCE_B: south_response},
+        regions={SOURCE_A: "north", SOURCE_B: "south"},
+    )
+
+    assert run_pipeline.main() == 0
+    events = pipeline_events(capsys)
+    collector = event_named(events, "collector_done")
+    assert (collector["attempted"], collector["succeeded"], collector["failed"]) == (
+        2, 2 - failed, failed
+    )
+    report = event_named(events, "weekly_report_written")
+    assert (report["docs_current"], report["docs_baseline"]) == (1, 13)
+
+    markdown = REPORT.read_text(encoding="utf-8")
+    # Both runs have the same observed silence candidate; only one has a known outage.
+    assert "| breakwater | 13 |" in markdown
+    if failed:
+        assert "**Partial feed coverage (2026-12-07 UTC):**" in markdown
+        assert "1 of 2 feed attempts failed (1 succeeded)" in markdown
+        assert "missing coverage rather than a signal going quiet" in markdown
+    else:
+        assert "Partial feed coverage" not in markdown
+
+
+def test_collector_cli_keeps_missing_registry_exit_code(tmp_path, capsys):
+    missing = str(tmp_path / "missing.yaml")
+    assert rss_collector.main(["--sources", missing]) == 2
+    captured = capsys.readouterr()
+    assert not captured.out
+    assert "sources file not found" in captured.err

@@ -32,7 +32,10 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple
+
+if TYPE_CHECKING:
+    from ingest.rss_collector import CollectionSummary
 
 # ----------------------------
 # Minimal stopwords (v1)
@@ -388,6 +391,8 @@ def build_report(
     baseline_days: int,
     docs_current: List[Doc],
     docs_baseline: List[Doc],
+    *,
+    collection: CollectionSummary | None = None,
 ) -> str:
     start_day = end_day - timedelta(days=window_days - 1)
     baseline_start = start_day - timedelta(days=baseline_days)
@@ -429,6 +434,17 @@ def build_report(
     lines.append("")
     lines.append("---")
     lines.append("")
+
+    if collection is not None and collection.status == "partial":
+        lines.extend(
+            [
+                f"> **Partial feed coverage ({collection.day} UTC):** "
+                f"{collection.failed} of {collection.attempted} feed attempts failed "
+                f"({collection.succeeded} succeeded) in this pipeline run.",
+                "> Silence indicators may reflect missing coverage rather than a signal going quiet.",
+                "",
+            ]
+        )
 
     # Volume summary
     lines.append("## 1) Volume Summary")
@@ -570,7 +586,7 @@ def build_report(
     return "\n".join(lines)
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, collection: CollectionSummary | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--normalized-dir",
@@ -625,6 +641,7 @@ def main(argv=None) -> int:
         baseline_days=args.baseline_days,
         docs_current=docs_current,
         docs_baseline=docs_baseline,
+        collection=collection,
     )
 
     out_path = outdir / "weekly_report.md"

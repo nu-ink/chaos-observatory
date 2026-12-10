@@ -16,6 +16,10 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ingest.rss_collector import CollectionSummary
 
 # --- basic logging ---
 logging.basicConfig(
@@ -29,23 +33,22 @@ def utc_day() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def run_ingest():
+def run_ingest() -> "CollectionSummary":
     """Run RSS collection step."""
     log.info("Starting ingest")
-    from ingest.rss_collector import main as ingest_main
+    from ingest.rss_collector import collect
 
     start_time = time.time()
-    exit_code = ingest_main(
-        ["--sources", "ingest/sources.yaml", "--outdir", "data/raw"]
-    )
+    result = collect(["--sources", "ingest/sources.yaml", "--outdir", "data/raw"])
     elapsed = time.time() - start_time
 
-    if exit_code != 0:
+    exit_code = 2 if result is None else result.exit_code
+    if result is None or exit_code != 0:
         log.error(f"Ingest failed with exit code {exit_code} (took {elapsed:.2f}s)")
         raise RuntimeError(f"Ingest step failed with exit code {exit_code}")
 
     log.info(f"Ingest completed successfully (took {elapsed:.2f}s)")
-    return exit_code
+    return result
 
 
 def run_normalize(day: str):
@@ -127,7 +130,7 @@ def run_analysis(day: str):
     log.info(f"All analysis steps completed successfully (total: {elapsed:.2f}s)")
 
 
-def run_report(day: str):
+def run_report(day: str, *, collection: "CollectionSummary | None" = None):
     """Run report generation step."""
     log.info("Starting report")
     from report.weekly_report import main as report_main
@@ -145,7 +148,8 @@ def run_report(day: str):
             "7",
             "--baseline-days",
             "7",
-        ]
+        ],
+        collection=collection,
     )
     elapsed = time.time() - start_time
 
@@ -165,10 +169,10 @@ def main():
         log.info("Chaos Observatory run started")
         day = utc_day()
 
-        run_ingest()
+        collection = run_ingest()
         run_normalize(day)
         run_analysis(day)
-        run_report(day)
+        run_report(day, collection=collection)
 
         total_elapsed = time.time() - pipeline_start
         log.info(

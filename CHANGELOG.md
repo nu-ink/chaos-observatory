@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-10
+
+- CO-ING-002: Add a UTC run-date coverage warning to weekly reports generated after partial feed failures. The collector passes its run summary directly to the reporter through the orchestrator; CLI output and exit codes are preserved. Paired offline cases reproduced the same silence candidate for a timeout and a valid empty response, then verified that only the timeout gets the warning. Total failure still prevents publishing. The full suite passed 74 tests on Python 3.11 and 3.12; editable install, wheel build and focused lint passed on both. The warning does not track historical coverage or attribute individual terms. Performance was not measured.
+
 ## 2026-12-09
 
 - CO-E2E-001: Added deterministic end-to-end coverage for normalized metadata, independent output from all four analyzers, and weekly Markdown counts. Preserved the eight source-health cases and added explicit insufficient-data checks to the one-article case. A scratch-only experiment that omitted frequency drift passed the old tests but failed the expanded tests. The unmodified pipeline passed all 71 regression tests, editable install, wheel build and focused lint on Python 3.11 and 3.12. No production-code changes or performance measurements.

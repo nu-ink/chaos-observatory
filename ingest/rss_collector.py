@@ -40,6 +40,20 @@ class SourceConfig:
     feeds: List[FeedConfig]
 
 
+@dataclass(frozen=True)
+class CollectionSummary:
+    day: str
+    status: str
+    attempted: int
+    succeeded: int
+    failed: int
+    total_written: int
+
+    @property
+    def exit_code(self) -> int:
+        return 0 if self.succeeded else 1
+
+
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -121,7 +135,8 @@ def write_jsonl(path: Path, rows: Iterable[Dict[str, Any]]) -> int:
     return n
 
 
-def main(argv=None) -> int:
+def collect(argv=None) -> CollectionSummary | None:
+    """Collect feeds, emitting CLI events and returning their run summary."""
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "--sources", default="ingest/sources.yaml", help="Path to sources.yaml"
@@ -143,7 +158,7 @@ def main(argv=None) -> int:
     sources_path = Path(args.sources)
     if not sources_path.exists():
         print(f"ERROR: sources file not found: {sources_path}", file=sys.stderr)
-        return 2
+        return None
 
     cfg, sources = load_sources_yaml(sources_path)
     defaults = cfg.get("defaults", {})
@@ -267,21 +282,34 @@ def main(argv=None) -> int:
     else:
         status = "ok"
 
+    summary = CollectionSummary(
+        day=day,
+        status=status,
+        attempted=attempted,
+        succeeded=succeeded,
+        failed=failed,
+        total_written=total_written,
+    )
     print(
         json.dumps(
             {
                 "event": "collector_done",
-                "status": status,
-                "attempted": attempted,
-                "succeeded": succeeded,
-                "failed": failed,
-                "total_written": total_written,
+                "status": summary.status,
+                "attempted": summary.attempted,
+                "succeeded": summary.succeeded,
+                "failed": summary.failed,
+                "total_written": summary.total_written,
                 "ts_utc": _utc_now_iso(),
             },
             ensure_ascii=False,
         )
     )
-    return 0 if succeeded else 1
+    return summary
+
+
+def main(argv=None) -> int:
+    result = collect(argv)
+    return 2 if result is None else result.exit_code
 
 
 if __name__ == "__main__":
