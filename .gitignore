@@ -20,3 +20,5 @@ reports/
 
 # Secrets (if ever added)
 .env
+*.egg-info/
+bandit-report.json
