@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-11
+
+- CO-DATA-001: Keep the first normalized row for each exact source/URL pair per input file. Raw observations, cross-source entries and rows missing identity are preserved. In the offline two-region fixture, the unmodified report inflated 23 current articles to 46 on replay; after the fix it stayed at 23, then reached 24 when a new article arrived. Analyzer counts agreed and the 20-document baseline was unchanged. Both Python 3.11 and 3.12 passed 76 tests, editable install, wheel build and focused lint. No cross-day deduplication or performance measurements.
+
 ## 2026-12-10
 
 - CO-ING-002: Add a UTC run-date coverage warning to weekly reports generated after partial feed failures. The collector passes its run summary directly to the reporter through the orchestrator; CLI output and exit codes are preserved. Paired offline cases reproduced the same silence candidate for a timeout and a valid empty response, then verified that only the timeout gets the warning. Total failure still prevents publishing. The full suite passed 74 tests on Python 3.11 and 3.12; editable install, wheel build and focused lint passed on both. The warning does not track historical coverage or attribute individual terms. Performance was not measured.

@@ -90,9 +90,25 @@ def normalize_row(row: Dict) -> Dict:
 
 
 def normalize_file(inp: Path, out: Path) -> int:
-    normalized_rows = (normalize_row(r) for r in read_jsonl(inp))
-    written = write_jsonl(out, normalized_rows)
-    return written
+    def unique_rows() -> Iterable[Dict]:
+        seen: set[tuple[str, str]] = set()
+        for raw in read_jsonl(inp):
+            row = normalize_row(raw)
+            source_id, url = row["source_id"], row["url"]
+            # Use only a known source and an exact URL; never guess missing identity.
+            if (
+                isinstance(source_id, str)
+                and source_id.strip()
+                and isinstance(url, str)
+                and url.strip()
+            ):
+                identity = (source_id, url)
+                if identity in seen:
+                    continue
+                seen.add(identity)
+            yield row
+
+    return write_jsonl(out, unique_rows())
 
 
 def main(argv=None) -> int:

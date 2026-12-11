@@ -53,6 +53,10 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_source_health.py`. The real orchestrator runs against mocked RSS responses and a temporary directory. The populated case verifies 23 articles across two regions and a seeded 20-document baseline, including normalized source IDs, regions, article URLs and the UTC instant represented by the publication timestamp. Check the four analyzer JSON outputs separately from the report: the reporter derives its own results from JSONL. The test asserts a known rising term, a baseline-only term flagged as silent, the expected direction of the sentiment shift, both topic groups, and actual report dates and counts. The one-article case verifies the expected insufficient-data outcomes and the one-document report. Missing scikit-learn is not accepted as an expected skip. These tests do not verify live feeds, ML experiments or performance.
 
+## Same-day feed replay regression (CO-DATA-001)
+
+Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_replay.py`. Replay the two-region RSS fixture in the same UTC partition and verify normalized article identities, all analyzer document counts, and actual Markdown totals and per-source counts. A third poll includes one additional article. Normalization retains the first record for a nonblank source ID and exact URL within each input file; it does not rewrite raw observations, discard records missing identity, merge reports across sources, or deduplicate across dates. A changed article body at the same exact URL remains available in raw data but does not replace the first normalized record in that partition.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |
