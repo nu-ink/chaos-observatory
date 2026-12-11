@@ -1,11 +1,10 @@
 """Configuration invariants for the supported Python regression matrix."""
 
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "pylint.yml"
@@ -13,7 +12,10 @@ WORKFLOW = ROOT / ".github" / "workflows" / "pylint.yml"
 
 def test_ci_matrix_and_regression_gate():
     # BaseLoader preserves "on" and version strings as written in Actions YAML.
-    config = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    # BaseLoader constructs basic data types, not arbitrary Python objects.
+    config = yaml.load(
+        WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader
+    )  # nosec B506
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     minimum = re.match(r"^>=(\d+\.\d+)", project["project"]["requires-python"])
     assert minimum is not None

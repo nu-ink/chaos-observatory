@@ -20,13 +20,22 @@ ML_SCRIPTS = (
 @pytest.fixture
 def health_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     # Keep the real config, registry and scripts, but never copy the runtime DB.
-    for name in ("config/chaos.yaml", "ingest/sources.yaml", "storage/schema.sql", *ML_SCRIPTS):
+    for name in (
+        "config/chaos.yaml",
+        "ingest/sources.yaml",
+        "storage/schema.sql",
+        *ML_SCRIPTS,
+    ):
         destination = tmp_path / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         copyfile(ROOT / name, destination)
 
-    config = yaml.safe_load((tmp_path / "config/chaos.yaml").read_text(encoding="utf-8"))
-    runtime_dirs = [config["paths"][key] for key in ("data_raw", "data_normalized", "reports")]
+    config = yaml.safe_load(
+        (tmp_path / "config/chaos.yaml").read_text(encoding="utf-8")
+    )
+    runtime_dirs = [
+        config["paths"][key] for key in ("data_raw", "data_normalized", "reports")
+    ]
     for name in (*runtime_dirs, "logs"):
         (tmp_path / name).mkdir(parents=True, exist_ok=True)
 
@@ -35,7 +44,9 @@ def health_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
-def test_healthcheck_passes(health_project: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_healthcheck_passes(
+    health_project: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     db_path = health_project / "storage/chaos.db"
     assert not db_path.exists()
 
@@ -46,7 +57,13 @@ def test_healthcheck_passes(health_project: Path, capsys: pytest.CaptureFixture[
     assert payload["ok"] is True
     rows = payload["results"]
     assert all(row["ok"] for row in rows)
-    assert {row["group"] for row in rows} == {"config", "database", "ingest", "ml", "reports"}
+    assert {row["group"] for row in rows} == {
+        "config",
+        "database",
+        "ingest",
+        "ml",
+        "reports",
+    }
     names = {row["check"] for row in rows}
     assert {"logs writable", "database connects", "weekly report generates"} <= names
     assert {name for name in names if name.startswith("dry-run ml/")} == {
@@ -59,7 +76,9 @@ def test_healthcheck_passes(health_project: Path, capsys: pytest.CaptureFixture[
 def test_healthcheck_fails_when_runtime_directory_is_missing(
     health_project: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    config = yaml.safe_load((health_project / "config/chaos.yaml").read_text(encoding="utf-8"))
+    config = yaml.safe_load(
+        (health_project / "config/chaos.yaml").read_text(encoding="utf-8")
+    )
     missing_path = config["paths"]["data_raw"]
     (health_project / missing_path).rmdir()
 
@@ -68,7 +87,7 @@ def test_healthcheck_fails_when_runtime_directory_is_missing(
 
     assert exit_code == 1
     assert payload["ok"] is False
-    assert [(row["group"], row["check"]) for row in payload["results"] if not row["ok"]] == [
-        ("config", f"directory present: {missing_path}")
-    ]
+    assert [
+        (row["group"], row["check"]) for row in payload["results"] if not row["ok"]
+    ] == [("config", f"directory present: {missing_path}")]
     assert not (health_project / missing_path).exists()

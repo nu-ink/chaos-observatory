@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import (Any, Dict, Iterator, List, Optional, Sequence)
+from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 DEFAULT_DB_PATH = "data/chaos_observatory.sqlite3"
 MAX_QUERY_LIMIT = 100000
@@ -377,8 +377,9 @@ class DB:
 
         where_sql = " AND ".join(where_clauses)
 
+        # SQL clauses are fixed strings; external values use SQLite parameter binding.
         q = (
-            "SELECT doc_id, published_at_utc, source_id, source_label, region, category, url, title, body_text "
+            "SELECT doc_id, published_at_utc, source_id, source_label, region, category, url, title, body_text "  # nosec B608
             "FROM documents "
             "WHERE " + where_sql + " ORDER BY published_at_utc ASC LIMIT ?"
         )

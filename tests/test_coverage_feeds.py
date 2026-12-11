@@ -43,19 +43,31 @@ ATOM = f"""<?xml version="1.0" encoding="UTF-8"?>
 SOURCES = {
     "usgs_earthquakes_m45": (
         "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.atom",
-        "global", "disaster.earthquake", ATOM, ATOM_DATE,
+        "global",
+        "disaster.earthquake",
+        ATOM,
+        ATOM_DATE,
     ),
     "allafrica_africa": (
         "https://allafrica.com/tools/headlines/rdf/africa/headlines.rdf",
-        "africa", "news.regional", RSS, RSS_DATE,
+        "africa",
+        "news.regional",
+        RSS,
+        RSS_DATE,
     ),
     "mercopress_latin_america": (
         "https://en.mercopress.com/rss/latin-america",
-        "latin_america", "news.regional", RSS, RSS_DATE,
+        "latin_america",
+        "news.regional",
+        RSS,
+        RSS_DATE,
     ),
     "boj_updates": (
         "https://www.boj.or.jp/en/rss/whatsnew.xml",
-        "asia", "financial.central_bank", RSS, RSS_DATE,
+        "asia",
+        "financial.central_bank",
+        RSS,
+        RSS_DATE,
     ),
 }
 
@@ -74,10 +86,14 @@ def test_coverage_feed_normalizes_offline(source_id, tmp_path, monkeypatch):
 
     config = tmp_path / "sources.yaml"
     config.write_text(
-        yaml.safe_dump({
-            "defaults": defaults["defaults"],
-            "sources": [row for row in defaults["sources"] if row["id"] == source_id],
-        }),
+        yaml.safe_dump(
+            {
+                "defaults": defaults["defaults"],
+                "sources": [
+                    row for row in defaults["sources"] if row["id"] == source_id
+                ],
+            }
+        ),
         encoding="utf-8",
     )
     requests = []
@@ -92,14 +108,19 @@ def test_coverage_feed_normalizes_offline(source_id, tmp_path, monkeypatch):
         rss_collector.feedparser, "USER_AGENT", rss_collector.feedparser.USER_AGENT
     )
     raw_root = tmp_path / "raw"
-    assert rss_collector.main(
-        ["--sources", str(config), "--outdir", str(raw_root), "--sleep", "0"]
-    ) == 0
+    assert (
+        rss_collector.main(
+            ["--sources", str(config), "--outdir", str(raw_root), "--sleep", "0"]
+        )
+        == 0
+    )
     assert requests == [url]
-    raw_file, = raw_root.glob(f"*/{source_id}.jsonl")
+    (raw_file,) = raw_root.glob(f"*/{source_id}.jsonl")
     target = tmp_path / "normalized.jsonl"
     assert normalize.main(["--in", str(raw_file), "--out", str(target)]) == 0
-    row, = [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
+    (row,) = [
+        json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()
+    ]
     assert row["source_id"] == source_id
     assert row["source_label"] == src.label
     assert row["region"] == region

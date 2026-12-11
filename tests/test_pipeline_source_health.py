@@ -1,7 +1,8 @@
 """Offline pipeline regressions for source health and deterministic outputs."""
 
 import json
-from datetime import datetime as RealDateTime, timezone
+from datetime import datetime as RealDateTime
+from datetime import timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -103,7 +104,9 @@ def summary(capsys):
         ({SOURCE_A: EMPTY, SOURCE_B: None}, "partial", (2, 1, 1, 0)),
     ],
 )
-def test_pipeline_keeps_valid_feed_results(offline_pipeline, capsys, responses, status, counts):
+def test_pipeline_keeps_valid_feed_results(
+    offline_pipeline, capsys, responses, status, counts
+):
     offline_pipeline(responses)
 
     assert run_pipeline.main() == 0
@@ -115,7 +118,10 @@ def test_pipeline_keeps_valid_feed_results(offline_pipeline, capsys, responses, 
     events = pipeline_events(capsys)
     result = event_named(events, "collector_done")
     assert result["status"] == status
-    assert tuple(result[k] for k in ("attempted", "succeeded", "failed", "total_written")) == counts
+    assert (
+        tuple(result[k] for k in ("attempted", "succeeded", "failed", "total_written"))
+        == counts
+    )
 
     if status == "ok":
         for name in ("frequency_drift", "silence_detection", "sentiment_shift"):
@@ -147,15 +153,25 @@ def test_pipeline_stops_before_publishing_without_a_valid_feed(
     if preexisting:
         offline_pipeline({SOURCE_A: HEALTHY})
         assert run_pipeline.main() == 0
-        before = {path: path.read_bytes() for path in (RAW / "fixture_0.jsonl", NORMALIZED / "fixture_0.jsonl", REPORT)}
+        before = {
+            path: path.read_bytes()
+            for path in (
+                RAW / "fixture_0.jsonl",
+                NORMALIZED / "fixture_0.jsonl",
+                REPORT,
+            )
+        }
         capsys.readouterr()
     offline_pipeline(responses)
 
     assert run_pipeline.main() == 1
     result = summary(capsys)
-    assert (result["status"], result["attempted"], result["succeeded"], result["failed"]) == (
-        status, len(responses), 0, len(responses)
-    )
+    assert (
+        result["status"],
+        result["attempted"],
+        result["succeeded"],
+        result["failed"],
+    ) == (status, len(responses), 0, len(responses))
     assert result["total_written"] == 0
     if preexisting:
         assert {path: path.read_bytes() for path in before} == before
@@ -179,7 +195,9 @@ def populated_rss(region, count):
             f"<description>{shared} {regional_terms[region][number % 2]}</description>"
             "<pubDate>Mon, 07 Dec 2026 06:00:00 -0600</pubDate></item>"
         )
-    return EMPTY.replace(b"</channel>", ("".join(entries) + "</channel>").encode("utf-8"))
+    return EMPTY.replace(
+        b"</channel>", ("".join(entries) + "</channel>").encode("utf-8")
+    )
 
 
 def seed_baseline(regions=None):
@@ -212,7 +230,9 @@ def seed_baseline(regions=None):
         )
 
 
-def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(offline_pipeline, capsys):
+def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(
+    offline_pipeline, capsys
+):
     counts = {"north": 12, "south": 11}
     seed_baseline()
     offline_pipeline(
@@ -230,7 +250,9 @@ def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(offline
         assert len(raw_lines) == count
         rows = [
             json.loads(line)
-            for line in (NORMALIZED / f"{source}.jsonl").read_text(encoding="utf-8").splitlines()
+            for line in (NORMALIZED / f"{source}.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
         ]
         assert len(rows) == count
         assert {(row["source_id"], row["region"]) for row in rows} == {(source, region)}
@@ -251,7 +273,10 @@ def test_pipeline_produces_analysis_and_report_with_a_populated_baseline(offline
         meta = result["meta"]
         assert (meta["docs_current"], meta["docs_baseline"]) == (23, 20)
         assert (meta["current_start"], meta["current_end"]) == ("2026-12-01", DAY)
-        assert (meta["baseline_start"], meta["baseline_end"]) == ("2026-11-24", "2026-11-30")
+        assert (meta["baseline_start"], meta["baseline_end"]) == (
+            "2026-11-24",
+            "2026-11-30",
+        )
 
     assert "restored" in {row["term"] for row in drift["top_risers"]}
     assert "breakwater" in {row["term"] for row in silence["global_silence"]}
@@ -294,7 +319,9 @@ def test_report_distinguishes_partial_collection_from_valid_empty(
     events = pipeline_events(capsys)
     collector = event_named(events, "collector_done")
     assert (collector["attempted"], collector["succeeded"], collector["failed"]) == (
-        2, 2 - failed, failed
+        2,
+        2 - failed,
+        failed,
     )
     report = event_named(events, "weekly_report_written")
     assert (report["docs_current"], report["docs_baseline"]) == (1, 13)

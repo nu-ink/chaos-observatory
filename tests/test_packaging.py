@@ -1,8 +1,8 @@
 """Guard package discovery and check the wheel built by CI."""
 
 import os
-from pathlib import Path
 import tomllib
+from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
@@ -27,9 +27,11 @@ def test_setuptools_limits_discovery_to_source_packages():
 def test_built_wheel_contains_code_and_static_resources_only():
     directory = os.environ.get("CHAOS_TEST_WHEEL_DIR")
     if directory is None:
-        pytest.skip("Set CHAOS_TEST_WHEEL_DIR to the directory containing a built wheel")
+        pytest.skip(
+            "Set CHAOS_TEST_WHEEL_DIR to the directory containing a built wheel"
+        )
 
-    wheel, = Path(directory).glob("chaos_observatory-*.whl")
+    (wheel,) = Path(directory).glob("chaos_observatory-*.whl")
     with ZipFile(wheel) as archive:
         contents = {name for name in archive.namelist() if not name.endswith("/")}
 
