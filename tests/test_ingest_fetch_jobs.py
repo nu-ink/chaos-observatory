@@ -114,7 +114,7 @@ def collection(tmp_path, monkeypatch):
     registry.write_text(
         yaml.safe_dump(
             {
-                "defaults": {"workers": 8, "max_items_per_feed": 1},
+                "defaults": {"workers": 1, "max_items_per_feed": 1},
                 "sources": [
                     {"id": "disabled", "enabled": False, "feeds": [{"url": "unused"}]},
                     {"id": "other", "kind": "api", "feeds": [{"url": "unused"}]},
@@ -252,7 +252,7 @@ def test_collection_preserves_records_order_health_and_timing(
     captured = capsys.readouterr()
     events = [json.loads(line) for line in captured.out.splitlines()]
     errors = [json.loads(line) for line in captured.err.splitlines()]
-    assert events[0]["workers_configured"] == 8
+    assert events[0]["workers_configured"] == 1
     assert events[0]["workers_effective"] == 1
     assert events[0]["execution_mode"] == "sequential"
     feed_events = {

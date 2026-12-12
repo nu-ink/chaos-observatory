@@ -14,14 +14,21 @@ import argparse
 import json
 import sys
 import time
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import feedparser
 import requests
 import yaml
+
+if __package__:
+    from .scheduler import SchedulerStats, schedule_fetches
+else:
+    from scheduler import SchedulerStats, schedule_fetches
 
 DEFAULT_WORKERS = 1
 MIN_WORKERS = 1
@@ -78,6 +85,11 @@ class FetchResult:
     parsed: feedparser.FeedParserDict | None
     error: Exception | None
     fetch_seconds: float
+    schedule_seconds: float = 0.0
+
+
+class InvalidFeedResponse(ValueError):
+    """A response has no entries and is not a valid empty RSS or Atom feed."""
 
 
 @dataclass(frozen=True)
@@ -209,13 +221,16 @@ def collect(argv=None) -> CollectionSummary | None:
         help="Override max_items_per_feed from YAML",
     )
     ap.add_argument(
-        "--sleep", type=float, default=0.5, help="Sleep between feed fetches (seconds)"
+        "--sleep",
+        type=float,
+        default=0.5,
+        help="Sequential delay or concurrent same-host cooldown (seconds)",
     )
     ap.add_argument(
         "--workers",
         type=int,
         default=None,
-        help="Configured feed worker count (1-16); execution remains sequential",
+        help="Configured feed worker count (1-16); 1 keeps sequential execution",
     )
     args = ap.parse_args(argv)
 
@@ -240,14 +255,27 @@ def collect(argv=None) -> CollectionSummary | None:
 
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     out_base = Path(args.outdir) / day
+    jobs = []
+    for src in sources:
+        if src.kind == "rss":
+            for feed in src.feeds:
+                jobs.append(FeedJob(index=len(jobs), source=src, feed=feed))
+    stats = SchedulerStats()
+    started = time.monotonic()
+    retrieve = partial(fetch_job, timeout_sec=timeout_sec, user_agent=user_agent)
+    results = (
+        (retrieve(job) for job in jobs)
+        if workers == 1
+        else schedule_fetches(jobs, retrieve, workers, args.sleep, stats)
+    )
 
     run_meta = {
         "run_started_utc": _utc_now_iso(),
         "sources_file": str(sources_path),
         "max_items_per_feed": max_items,
         "workers_configured": workers,
-        "workers_effective": 1,
-        "execution_mode": "sequential",
+        "workers_effective": workers,
+        "execution_mode": "sequential" if workers == 1 else "concurrent",
     }
 
     print(json.dumps({"event": "collector_start", **run_meta}, ensure_ascii=False))
@@ -256,15 +284,11 @@ def collect(argv=None) -> CollectionSummary | None:
     attempted = 0
     succeeded = 0
 
-    for src in sources:
-        if src.kind != "rss":
-            continue
-
-        for feed in src.feeds:
-            job = FeedJob(index=attempted, source=src, feed=feed)
+    # Closing joins the pool even if result processing fails on the main thread.
+    with closing(results):
+        for result in results:
+            src, feed = result.job.source, result.job.feed
             attempted += 1
-            # Unexpected retrieval errors must escape the processing error handler.
-            result = fetch_job(job, timeout_sec=timeout_sec, user_agent=user_agent)
             try:
                 if result.error is not None:
                     raise result.error
@@ -291,7 +315,9 @@ def collect(argv=None) -> CollectionSummary | None:
                 if not parsed_entries and (
                     not parsed.get("version") or getattr(parsed, "bozo", False)
                 ):
-                    raise ValueError("Response is not a valid empty RSS or Atom feed")
+                    raise InvalidFeedResponse(
+                        "Response is not a valid empty RSS or Atom feed"
+                    )
                 entries = parsed_entries[:max_items]
 
                 rows = []
@@ -320,6 +346,7 @@ def collect(argv=None) -> CollectionSummary | None:
                         {
                             "event": "feed_fetched",
                             "fetch_seconds": round(result.fetch_seconds, 3),
+                            "schedule_seconds": round(result.schedule_seconds, 3),
                             "source_id": src.id,
                             "feed_url": feed.url,
                             "items": len(entries),
@@ -331,12 +358,19 @@ def collect(argv=None) -> CollectionSummary | None:
                     )
                 )
 
-            except Exception as ex:
+            except (
+                OSError,
+                UnicodeError,
+                feedparser.CharacterEncodingUnknown,
+                feedparser.UndeclaredNamespace,
+                InvalidFeedResponse,
+            ) as ex:
                 print(
                     json.dumps(
                         {
                             "event": "feed_fetch_error",
                             "fetch_seconds": round(result.fetch_seconds, 3),
+                            "schedule_seconds": round(result.schedule_seconds, 3),
                             "source_id": src.id,
                             "feed_url": feed.url,
                             "error": repr(ex),
@@ -347,7 +381,8 @@ def collect(argv=None) -> CollectionSummary | None:
                     file=sys.stderr,
                 )
 
-            time.sleep(max(args.sleep, 0.0))
+            if workers == 1:
+                time.sleep(max(args.sleep, 0.0))
 
     failed = attempted - succeeded
     if not attempted:
@@ -378,6 +413,18 @@ def collect(argv=None) -> CollectionSummary | None:
                 "succeeded": summary.succeeded,
                 "failed": summary.failed,
                 "total_written": summary.total_written,
+                "ingestion_seconds": round(time.monotonic() - started, 3),
+                "peak_in_flight": (
+                    stats.peak_in_flight if workers > 1 else min(attempted, 1)
+                ),
+                **(
+                    {
+                        "distinct_configured_hostnames": stats.distinct_hostnames,
+                        "peak_outstanding": stats.peak_outstanding,
+                    }
+                    if workers > 1
+                    else {}
+                ),
                 "ts_utc": _utc_now_iso(),
             },
             ensure_ascii=False,

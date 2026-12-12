@@ -78,18 +78,20 @@ def worker_collection(tmp_path, monkeypatch):
         ("  workers: null\n", ["--workers", "2"], 2),
     ],
 )
-def test_worker_configuration_preserves_sequential_collection(
+def test_worker_configuration_selects_execution_mode(
     worker_collection, monkeypatch, capsys, yaml_setting, cli, expected
 ):
     configure, outdir, sleep = worker_collection
     args = configure(yaml_setting) + cli
+    if expected > 1:
+        args += ["--sleep", "0"]
     requested = []
 
     def fake_get(url, *, headers, timeout):
         assert headers == {"User-Agent": "Worker-Test/1.0"}
         assert timeout == 7
         # The previous feed must be written before the next request starts.
-        if requested:
+        if requested and expected == 1:
             files = list(outdir.glob("*/fixture.jsonl"))
             assert len(files) == 1
             rows = files[0].read_text(encoding="utf-8").splitlines()
@@ -117,12 +119,14 @@ def test_worker_configuration_preserves_sequential_collection(
     assert result.total_written == 2
     rows = (outdir / result.day / "fixture.jsonl").read_text(encoding="utf-8")
     assert [json.loads(row)["item"]["title"] for row in rows.splitlines()] == URLS
-    assert sleep.call_args_list == [call(0.25), call(0.25)]
+    assert sleep.call_args_list == ([call(0.25), call(0.25)] if expected == 1 else [])
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert events[0]["event"] == "collector_start"
     assert events[0]["workers_configured"] == expected
-    assert events[0]["workers_effective"] == 1
-    assert events[0]["execution_mode"] == "sequential"
+    assert events[0]["workers_effective"] == expected
+    assert events[0]["execution_mode"] == (
+        "sequential" if expected == 1 else "concurrent"
+    )
 
 
 @pytest.mark.parametrize(
