@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-12
+
+- CO-DB-001: Verify SQLite backup and restore using a temporary database and the real schema and wrapper. The online backup API preserved committed WAL rows that a main-file-only copy lost despite passing integrity checks. A separate restored database passed integrity, foreign-key, row-count and query checks. All 77 tests passed on Python 3.11 and 3.12, along with focused lint, editable install and wheel build. No changes to runtime behavior, production backups or performance measurements. See [Testing](TESTING.md#sqlite-recovery-drill-co-db-001).
+
 ## 2026-12-11
 
 - CO-DATA-001: Keep the first normalized row for each exact source/URL pair per input file. Raw observations, cross-source entries and rows missing identity are preserved. In the offline two-region fixture, the unmodified report inflated 23 current articles to 46 on replay; after the fix it stayed at 23, then reached 24 when a new article arrived. Analyzer counts agreed and the 20-document baseline was unchanged. Both Python 3.11 and 3.12 passed 76 tests, editable install, wheel build and focused lint. No cross-day deduplication or performance measurements.

@@ -18,7 +18,7 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 - [ ] **Establish performance baselines.** Record stage times, throughput and peak memory using a fixed fixture and documented environment; compare like for like.
 - [ ] **Implement source health monitoring.** Separate fetch failures from valid empty feeds, stale data, parser warnings and recovered sources; verify alerts with offline fixtures. CO-ING-001 stops reports on total outages; CO-ING-002 discloses partial coverage for the current run. Historical coverage, staleness tracking, recovery and alerting remain open.
 - [ ] **Validate normalization and deduplication.** Define stable article identity and timestamp rules, test reruns and duplicate source entries, and verify the effect on analyzer counts. CO-DATA-001 covers same-day exact source/URL replays in normalized output; broader identity and timestamp rules remain open.
-- [ ] **Implement database backup and recovery testing.** Restore to a new temporary database, check integrity and row counts, and run representative queries before considering recovery verified.
+- [x] **Implement database backup and recovery testing (CO-DB-001).** The offline SQLite drill restores to a separate path and verifies committed WAL rows, integrity, foreign keys, counts and a representative query. Automated backup scheduling and a recovery drill for JSONL files and other artifacts are not covered.
 
 ## P2 — Research validation
 
