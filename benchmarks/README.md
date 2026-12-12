@@ -84,6 +84,10 @@ equivalent merely because counts match.
 
 Controlled HTTP traces report same-host overlaps and cooldown violations with a
 documented 2 ms observation tolerance, plus observed independent-host overlap.
+Observation and scheduling use monotonic high-resolution `perf_counter`; the initial
+Windows audit used 15.625 ms `GetTickCount64` observations and is preserved as a failed
+measurement gate. Timed-out server handlers can outlive their clients and are excluded
+from the observed-client-parallelism indicator, not from request counts or failure logs.
 Virtual-clock and barrier regressions separately establish scheduler deadlines,
 capacity, buffering, thread ownership, exception propagation and pool cleanup.
 `peak_in_flight` measures submitted, unharvested futures; it is not an instantaneous

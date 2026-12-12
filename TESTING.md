@@ -69,3 +69,80 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 | Backup and restore | Use a temporary SQLite database and restore to a separate path. Verify integrity, representative queries and row counts; never overwrite the source database. |
 
 The table defines validation targets. See the verified offline end-to-end scope above and track remaining work in [Roadmap](ROADMAP.md).
+
+## CO-PERF-001 current validation
+
+Local validation on December 11, 2026 (America/Chicago; artifact timestamps use UTC)
+used Windows, Python **3.11.1**, pytest 9.2.0 and code through `3d06b06`.
+Python 3.12 was not available locally. The operator independently reported Ubuntu
+Python 3.12.16 results for `3b43bad`; the final logging/benchmark revisions still need
+independent 3.12 execution. Historical totals above remain tied to their own commits.
+
+| Check | Actual local result |
+| --- | --- |
+| Full suite with final wheel supplied | **214 passed, 0 skipped, 30.58 seconds** |
+| Ten consecutive ingestion suites after logging and benchmark implementation | **147 passed per run; 1,470 successful test executions, zero failures**; mean pytest-reported duration 1.885 seconds |
+| Source-health integration | **23 passed**; fixture cases run with workers 1 and 4 |
+| Benchmark harness contracts | **13 passed**; local HTTP only, no public requests |
+| Ruff baseline comparison | **31 existing diagnostics unchanged** by rule and mapped location across the frozen scope; no new findings |
+| Bandit recursive `ingest/` | **0 findings**, 712 scanned lines, no disabled checks |
+| Benchmark source-only Bandit | **0 findings**, 946 scanned lines; three reviewed, line-specific subprocess annotations |
+| Dependency integrity | `python -m pip check` passed |
+| Wheel | Standard isolated `pip wheel --no-deps` build passed; artifact tests and isolated wheel imports of collector, events and scheduler passed |
+| CLI | Collector `--help` passed; worker default remains 1 |
+
+The wheel SHA-256 is
+`f47391fcfb0007d43a17395069a7654e173c31b6add5c679b8d9078869c9e75e`.
+Builds used new ignored source-copy/output directories to preserve checkout metadata.
+Without `CHAOS_TEST_WHEEL_DIR`, the existing artifact test remains an intentional skip.
+The existing `datetime.utcnow()` warning is relevant to Python 3.12; this local 3.11
+run does not clear CO-QUAL-005. No unrelated lint debt was automatically fixed.
+
+Concurrency tests use events, barriers and injected clocks rather than performance
+thresholds. They cover actual parallel work, capacity, host normalization/exclusion,
+cooldowns including failures, independent-host progress, bounded ordering, record
+equivalence, thread ownership, exception propagation and executor cleanup. Existing
+pipeline health and same-day replay cases run in both execution modes.
+
+`tests/test_ingest_logging.py` first reproduces the old large-stdout/split-newline
+failure in a real merged pipe. Sequential and concurrent subprocess collection then
+verify every success, failure, parser warning, start and summary physical line with
+`json.loads()`, including Unicode and preserved summary fields. Unit-only mocked
+printing would not establish this property.
+
+`tests/test_benchmarks.py` exercises the real Requests/feedparser path on distinct
+loopback hostnames, ordered canonical hashes, summary outcomes, explicit unavailable
+resource values, seeded rotation, warm-up separation, malformed-log counting,
+credential rejection, isolated output paths and simulated live access-denial stops.
+CI does not issue public-feed benchmark requests.
+
+Reproduce the local gates in Bash from an activated environment:
+
+```bash
+git diff --check
+for run in $(seq 1 10); do python -m pytest tests/test_ingest*.py -q || exit 1; done
+python -m pytest tests/test_pipeline_source_health.py -q
+python -m pytest tests/test_benchmarks.py -q
+python -m bandit -r ingest/
+python -m bandit benchmarks/*.py
+python -m ruff check ingest/ benchmarks/*.py tests/test_ingest*.py \
+  tests/test_benchmarks.py tests/test_packaging.py tests/test_pipeline_source_health.py --statistics
+python -m pip check
+WHEEL_DIR=$(mktemp -d)
+python -m pip wheel --no-deps . --wheel-dir "$WHEEL_DIR"
+CHAOS_TEST_WHEEL_DIR="$WHEEL_DIR" python -m pytest -q
+python -m ingest.rss_collector --help
+```
+
+On Windows, expand test/source paths explicitly (for example using `rg --files`)
+and use UTF-8 mode for validators. Ruff still exits nonzero for the acknowledged
+baseline debt; compare its diagnostics rather than treating that as a clean lint pass.
+Scope benchmark code scans to its Python source
+files: recursive scans of generated `benchmarks/results/` also traverse retained
+build copies of unrelated packages and do not describe the benchmark implementation.
+
+The [benchmark guide](benchmarks/README.md) defines standard and smoke workloads,
+canonicalization exclusions, clock provenance, publisher cooldowns, metadata and
+statistics. The [performance report](docs/performance/CO-PERF-001.md) records the
+accepted controlled campaign, the preserved failed coarse-clock audit, live evidence,
+recommendations and remaining independent VM checks.

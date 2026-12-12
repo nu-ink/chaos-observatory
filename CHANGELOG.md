@@ -2,6 +2,17 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-12
+
+CO-PERF-001 feature-branch work performed December 11 in America/Chicago; commit and artifact dates below use UTC.
+
+- `5a18d51` removed mutable feedparser User-Agent state; `de3c703`/`53898e9` added strict CLI/YAML worker resolution with default 1 and configured/effective mode logging.
+- `755e26c` isolated indexed fetch jobs/results and retrieval timing. `3b43bad` added host-aware thread-pool scheduling, post-completion cooldown, bounded ordered results, main-thread persistence/accounting, and performance telemetry.
+- `840cfc8` fixed CO-OBS-002 with complete flushed JSONL event emission and merged-pipe subprocess regressions; `b42e99f` verifies collection-thread event ownership. Raw data and historical benchmark logs are preserved.
+- `e2c5ee4` added controlled/live benchmark tooling, loopback workloads, rotated repetitions, resource metadata, ordered SHA-256 equivalence and packaging coverage. The first standard audit failed on five coarse-clock observations and is retained as failed evidence.
+- `3d06b06` moved scheduler/audit deadlines to a high-resolution monotonic clock and distinguished abandoned timeout handlers from client concurrency. A fresh controlled campaign passed: five measured repetitions per 1/2/4/8 workers, zero integrity violations, medians 2.732/1.914/1.566/1.391 seconds.
+- Updated architecture, testing, research, source-health issues and performance documentation. Final local Python 3.11.1 validation: 214 tests passed with the built wheel, plus ten consecutive 147-test ingestion runs. Independent final Python 3.12/repeated live VM validation remains pending. No merge or default-worker change.
+
 ## 2026-12-11
 
 - CO-DATA-001: Keep the first normalized row for each exact source/URL pair per input file. Raw observations, cross-source entries and rows missing identity are preserved. In the offline two-region fixture, the unmodified report inflated 23 current articles to 46 on replay; after the fix it stayed at 23, then reached 24 when a new article arrived. Analyzer counts agreed and the 20-document baseline was unchanged. Both Python 3.11 and 3.12 passed 76 tests, editable install, wheel build and focused lint. No cross-day deduplication or performance measurements.

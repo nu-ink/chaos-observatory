@@ -8,7 +8,7 @@ The current default is a local Python batch pipeline with JSONL storage and Mark
 
 [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Known issues](KNOWN_ISSUES.md) · [Changelog](CHANGELOG.md) · [Testing](TESTING.md) · [Research](RESEARCH.md)
 
-Assessed against checkout `a44fa41` on December 10, 2026. Source code takes precedence where older documentation differs. The roadmap remains the planning reference; proposals below are not completed work.
+The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-001 updates now cover the ingestion implementation, logging fix and benchmark framework; see the [current performance report](docs/performance/CO-PERF-001.md). Historical measurements below retain their original scope. Source code takes precedence where older documentation differs.
 
 ## Current build status
 
@@ -17,6 +17,8 @@ Assessed against checkout `a44fa41` on December 10, 2026. Source code takes prec
 | Capability | Classification | Evidence and limits |
 | --- | --- | --- |
 | RSS/Atom collection and normalization | Implemented and tested | `ingest/`; mocked XML/HTTP fixtures verify metadata and normalized records. Raw collection is append-only. |
+| Host-aware concurrent retrieval | Implemented and tested | Opt-in 2–16-worker retrieval, same-host serialization/cooldown, bounded ordered results and main-thread writes. Default remains sequential with one worker. |
+| Ingestion benchmarking and JSONL event integrity | Implemented and tested | Local HTTP workloads, subprocess merged-stream regressions, ordered raw/normalized hashes and resource metrics. Repeated reference-VM live validation remains pending. |
 | Frequency drift, topic convergence, silence and tone shift | Implemented and tested | Four `analyze/` CLIs and deterministic end-to-end assertions. TF-IDF convergence and explicit tone lexicons. |
 | Weekly Markdown reports | Implemented and tested | Reporter independently calculates results from normalized JSONL. |
 | Total-outage publication stop and partial-run disclosure | Implemented and tested | Offline tests verify output preservation and failed versus valid empty feeds. |
@@ -28,7 +30,7 @@ Assessed against checkout `a44fa41` on December 10, 2026. Source code takes prec
 | PELT change points, embeddings, FAISS and semantic linking | Experimental | Executable `ml/` workflows, thresholds and review exports; not automatic pipeline stages. |
 | Embedding/HDBSCAN clustering and tone monitoring | Experimental | SQLite topic workflow and CSV/JSON lexicon tone workflow; tone is not a trained classifier. |
 | Evaluation helpers | Implemented and tested | Precision@k, recall@k, duplicate false-positive rate and threshold tests; no held-out quality claim. |
-| Real-world accuracy, baseline improvements, GPU execution and concurrency safety | Requires validation | Helper tests or installed dependencies do not establish these properties. |
+| Real-world analytical accuracy, GPU execution and deployment performance | Requires validation | Controlled ingestion correctness/performance tests do not establish model accuracy or production throughput. |
 | Integrated training, registry, API and platform deployment | Planned | Custom PyTorch models, MLflow, FastAPI, Docker and Kubernetes/Helm remain roadmap items. |
 
 ## Current architecture
@@ -39,6 +41,8 @@ Solid arrows show data or orchestration connections. Dashed arrows identify opti
 flowchart TD
     A["Public RSS / Atom: untrusted content"] --> C["Collector: HTTP timeout and parser checks"]
     B["YAML source registry: enabled URLs"] --> C
+    B -. "Opt-in workers > 1" .-> HS["Hostname scheduler / bounded retrieval pool"]
+    HS --> C
     L["Optional file-lock wrapper"] --> P["run_pipeline.py"]
     P --> C
     C --> D["Raw JSONL: UTC day / source"]
@@ -66,7 +70,7 @@ flowchart TD
 
 | Layer and component-to-source mapping | Inputs, outputs, responsibilities and failure behavior |
 | --- | --- |
-| Collection: [sources.yaml](ingest/sources.yaml), [rss_collector.py](ingest/rss_collector.py) | Enabled URLs → raw JSONL and `CollectionSummary`. HTTP errors and invalid empty responses fail attempts. Parser warnings with usable entries may still succeed. Valid empty feeds count as successes. No successful feeds/no attempts yields nonzero status. |
+| Collection: [sources.yaml](ingest/sources.yaml), [rss_collector.py](ingest/rss_collector.py), [scheduler.py](ingest/scheduler.py) | Indexed feed jobs → sequential or hostname-aware retrieval → ordered main-thread validation, JSONL and `CollectionSummary`. HTTP errors and invalid empty responses fail attempts. Usable bozo entries may succeed; valid empty feeds succeed. No successful feeds/no attempts yields nonzero status. |
 | ETL: [normalize.py](ingest/normalize.py) | Raw source/day files → common source, region, category, URL, publication, title and body fields. Rewrites matching normalized files. Invalid JSON can fail the stage. No global canonical deduplication or guaranteed UTC timestamp conversion. |
 | Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. Analyzer exit `2` means incomplete/insufficient data and continues. Other analysis errors and ingestion, normalization or reporting failures stop the cycle. Runner arguments fix paths/report windows. |
 | Analysis: [frequency_drift.py](analyze/frequency_drift.py), [topic_convergence.py](analyze/topic_convergence.py), [silence_detection.py](analyze/silence_detection.py), [sentiment_shift.py](analyze/sentiment_shift.py) | Normalized windows → explainable JSON on stdout and optional Markdown. Minimum document/group thresholds can prevent results. Silence can reflect collection gaps. |
@@ -159,6 +163,22 @@ All concurrent callers must use the same lock path. Defaults are `/tmp/chaos_obs
 python ingest/rss_collector.py --sources ingest/sources.yaml --outdir data/raw
 ```
 
+Opt in to concurrent retrieval, or force the sequential troubleshooting path:
+
+```bash
+python -m ingest.rss_collector --workers 4 --sleep 0.5
+python -m ingest.rss_collector --workers 1 --sleep 0.5
+```
+
+Worker precedence is CLI, YAML `defaults.workers`, then 1; the accepted range is 1–16.
+`--sleep` retains the per-feed delay in sequential mode and becomes a minimum
+same-configured-host cooldown after observed completion in concurrent mode. Unrelated
+hosts have no global delay. Results retain registry order, with at most twice pool
+capacity outstanding. Slow early feeds can reduce parallelism; hostname throttling
+does not cover redirects, shared publisher backends or separate collector processes.
+`workers_effective` is configured pool capacity, while `peak_in_flight` counts
+unharvested submitted futures. The default source configuration is unchanged.
+
 Normalize the collected UTC day in Bash:
 
 ```bash
@@ -206,7 +226,7 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 
 ### Configuration and deployment
 
-- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 enabled sources, no repeated enabled IDs; live availability untested. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
+- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Operator-supplied initial VM measurements reported 39/40 successes; CO-SRC-001 documents the invalid video feed. Repeated live availability measurements remain pending. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
 - [chaos.yaml](config/chaos.yaml) contains paths, thresholds, retention and semantic settings, but is not a universal override. Runner arguments are fixed; scheduling settings are documentation-only.
 - DB defaults differ: helper `data/chaos_observatory.sqlite3`, importer `storage/chaos.db`, semantic configuration `data/chaos_observatory.db`. Schemas are not interchangeable without review. Importer defines `region` but omits it in INSERT; validate fidelity before using its output.
 - [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
@@ -225,6 +245,12 @@ chaos-observatory/
 │   ├── topic_convergence.py
 │   ├── silence_detection.py
 │   └── sentiment_shift.py
+├── benchmarks/                       # Checkout-only controlled/live campaigns
+│   ├── run_ingestion_benchmark.py
+│   ├── analyze_ingestion_benchmark.py
+│   ├── fixtures.py                    # Local HTTP fixture workloads
+│   └── README.md
+├── docs/performance/CO-PERF-001.md    # Evidence and pending deployment gates
 ├── chaos_observatory/health/          # Separate operational checks
 │   ├── run_healthcheck.py
 │   ├── check_config.py
@@ -238,6 +264,8 @@ chaos-observatory/
 │   ├── sources.yaml                  # Active registry
 │   ├── sources_retry.yaml            # Explicit alternative registry
 │   ├── rss_collector.py
+│   ├── scheduler.py                   # Host eligibility and ordered result buffer
+│   ├── events.py                      # Complete flushed JSONL events
 │   └── normalize.py
 ├── ml/                               # Experimental workflows/helpers
 │   ├── ml_change_detection.py
@@ -266,6 +294,11 @@ chaos-observatory/
 │   ├── test_evaluation.py
 │   ├── test_healthcheck.py
 │   ├── test_ingest.py
+│   ├── test_ingest_concurrent.py
+│   ├── test_ingest_fetch_jobs.py
+│   ├── test_ingest_workers.py
+│   ├── test_ingest_logging.py
+│   ├── test_benchmarks.py
 │   ├── test_ml_embeddings.py
 │   ├── test_ml_sentiment_shift.py
 │   ├── test_packaging.py
@@ -304,7 +337,7 @@ python -m pre_commit validate-config
 python -m pre_commit run bandit --all-files
 ```
 
-The offline suite uses mocked feed HTTP/XML and temporary storage. The deterministic end-to-end fixture checks raw/normalized metadata, known outputs from all four analyzers, and independently calculated report contents. Source-health cases cover healthy, empty, partial, malformed, no-source and total-outage runs, output preservation, and coverage-warning differences. Health tests stage a temporary project instead of relying on checkout runtime folders.
+The offline suite uses mocked feed HTTP/XML, loopback HTTP fixture servers and temporary storage. No public feed requests are made by regression tests. Concurrency tests use barriers, events and controlled clocks; merged-pipe subprocess tests cover structured logging. The deterministic end-to-end fixture checks raw/normalized metadata, all four analyzers and report contents in sequential and concurrent modes. Source-health cases cover healthy, empty, partial, malformed, no-source and total-outage runs, preservation of prior output, and coverage warnings. Health tests stage a temporary project.
 
 Database tests exercise bounded document-window queries and invalid inputs. ML tests cover count/change helpers, embedding-text preparation, vector add/search, thresholds, evaluation metrics, tone scoring and CLI output. They do not establish real model quality. Packaging tests check discovery and wheel contents when an artifact is supplied.
 
@@ -342,7 +375,7 @@ At `a44fa41`, Windows checkout, Python 3.11.1 / pytest 9.2.0, Hugging Face offli
 | Targeted standalone Bandit | **Failed (exit 1)** in 1.07 s across 50 tracked Python files; same finding, no files skipped. |
 | CLI contracts | Collector, normalizer, four analyzers, reporter, three ML CLIs, importer and retention returned zero for `--help`. |
 
-Fresh editable installation/dependency resolution was not repeated in the existing environment; CI configuration and historical matrix records support those instructions. Live source availability, Linux execution, model inference quality, GPU behavior, secure concurrent locking, normalization idempotency and backup/restore remain validation gaps.
+These are historical results for `a44fa41`. Later CO-DATA-001 tests cover exact same-day replay, and CO-PERF-001 adds controlled concurrent-ingestion evidence and a fresh wheel check. Model quality, GPU behavior, secure cross-process locking and backup/restore remain separate validation gaps. Reference-VM evidence supplied by the operator is distinguished from locally executed validation in the current report.
 
 ## Security and DevSecOps
 
@@ -371,6 +404,45 @@ Tests, review and narrow exceptions provide defense in depth. No vulnerability-f
 | `8138f6c` | Removed duplicate sources and disabled unhealthy feeds; live availability still requires validation. |
 
 ## Performance and benchmarking
+
+### Current ingestion evidence
+
+Use the [benchmark guide](benchmarks/README.md) for reproducible controlled and
+operator-initiated live campaigns. The [engineering report](docs/performance/CO-PERF-001.md)
+contains repeated local controlled results, complete acceptance status, and exact VM
+commands. Raw generated campaigns are ignored by Git; curated evidence is retained
+under `docs/performance/evidence/`.
+
+The accepted local Windows controlled campaign at `3d06b06` used five measured
+trials per configuration, plus separate warm-ups. Complete ordered raw and normalized
+hashes matched, and all log, hostname/cooldown and capacity checks passed.
+
+| Workers | Controlled median wall s | Reduction vs 1 |
+| ---: | ---: | ---: |
+| 1 | 2.732 | 0.0% |
+| 2 | 1.914 | 29.9% |
+| 4 | 1.566 | 42.7% |
+| 8 | 1.391 | 49.1% |
+
+This synthetic 16-feed workload is distinct from the following 40-feed live workload.
+Four workers is a provisional deployment-trial recommendation, not a default change.
+
+The operator supplied these **single-run** Ubuntu VM observations at `3b43bad`:
+
+| Workers | Wall seconds | Peak RSS KiB | Feed successes | Documents |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 65.26 | 442628 | 39/40 | 1097 |
+| 2 | 30.13 | 458232 | 39/40 | 1098 |
+| 4 | 28.63 | 472016 | 39/40 | 1097 |
+| 8 | 24.83 | 482964 | 39/40 | 1099 |
+
+Eight workers were 2.63× faster in that single live comparison, with approximately
+39.4 MiB more peak memory. Unfrozen live inputs and malformed merged logs limit interpretation;
+these observations are not statistically validated results or proof of data equality.
+The unhealthy video source failed even with one worker. Application default remains 1;
+any deployment recommendation is provisional until repeated independent VM validation.
+
+### Historical development-tool measurements
 
 These are **historical local observations supplied for this assessment**, not newly reproduced measurements or guaranteed performance. Environment: Intel Core i9-10900KF, 128 GB RAM, Windows 11, Python 3.11.1; CPU-based Bandit. Exact measured commits/invocations were not supplied, limiting reproducibility.
 
@@ -424,10 +496,12 @@ flowchart LR
 
 ## Documentation discrepancies and validation limits
 
-- `KNOWN_ISSUES.md` CO-003 still reports repeated enabled IDs; current inspection found none after `8138f6c`. Broader rerun deduplication remains open.
+- CO-003 records the completed registry cleanup; CO-DATA-001 covers exact same-day source/URL replay. Cross-day and semantic identity remain separate work.
 - Configuration describes itself as the single source of truth, but fixed runner arguments/module defaults contradict that expectation; CO-004 remains applicable. Report subdirectory/include flags do not establish implemented reporter behavior.
 - Historical Changelog/Testing totals refer to specific commits/environments. Current full local run skips the wheel check unless `CHAOS_TEST_WHEEL_DIR` is set; separate artifact validation above covers it.
 - Ignore rules do not untrack committed database/security artifacts. Wheels exclude runtime files; source repository hygiene needs separate review.
 - Importer, full-schema storage and semantic persistence have separate contracts. No integrated training/serving lifecycle exists. Normalization preserves publication values rather than guaranteeing UTC ISO conversion; importer omits region insertion.
 
-Findings are documented without changing application code, tests, security configuration, dependencies, other documentation or the secrets baseline.
+The historical README assessment did not change application behavior. The current
+CO-PERF-001 feature branch adds the scoped ingestion implementation, tests and evidence
+described above; it has not been merged into main.
