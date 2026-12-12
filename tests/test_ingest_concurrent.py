@@ -392,7 +392,7 @@ def test_collection_equivalence_order_and_serialized_persistence(
     later_finished = Event()
     original_normalize = rss_collector.normalize_entry_minimal
     original_write = rss_collector.write_jsonl
-    original_print = print
+    original_emit = rss_collector.emit_event
     normalized = []
 
     def get(url, **_kwargs):
@@ -421,14 +421,14 @@ def test_collection_equivalence_order_and_serialized_persistence(
         assert get_ident() == main_thread
         return original_write(path, rows)
 
-    def log(*args, **kwargs):
+    def log(event, **kwargs):
         assert get_ident() == main_thread
-        original_print(*args, **kwargs)
+        original_emit(event, **kwargs)
 
     monkeypatch.setattr(rss_collector.requests, "get", get)
     monkeypatch.setattr(rss_collector, "normalize_entry_minimal", normalize)
     monkeypatch.setattr(rss_collector, "write_jsonl", write)
-    monkeypatch.setattr(rss_collector, "print", log, raising=False)
+    monkeypatch.setattr(rss_collector, "emit_event", log)
     if workers == 1:
         monkeypatch.setattr(
             scheduler,
