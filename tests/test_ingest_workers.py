@@ -11,6 +11,38 @@ from ingest import rss_collector
 URLS = ["https://fixture.invalid/first.xml", "https://fixture.invalid/second.xml"]
 
 
+@pytest.mark.parametrize(
+    ("cli", "defaults", "expected"),
+    [
+        (None, {}, 1),
+        (None, {"workers": 4}, 4),
+        (8, {}, 8),
+        (8, {"workers": 4}, 8),
+        (1, {}, 1),
+        (16, {}, 16),
+        (None, {"workers": 1}, 1),
+        (None, {"workers": 16}, 16),
+        (8, {"workers": None}, 8),
+    ],
+)
+def test_resolve_workers(cli, defaults, expected):
+    assert rss_collector.resolve_workers(cli, defaults) == expected
+
+
+@pytest.mark.parametrize("value", [0, -1, 17, True, False, "4", 4.5, None])
+def test_resolve_workers_rejects_invalid_yaml(value):
+    with pytest.raises(
+        ValueError, match="invalid YAML configuration: defaults.workers"
+    ):
+        rss_collector.resolve_workers(None, {"workers": value})
+
+
+@pytest.mark.parametrize("value", [0, -1, 17, True, False, "4", 4.5])
+def test_resolve_workers_rejects_invalid_cli(value):
+    with pytest.raises(ValueError, match="argument --workers:"):
+        rss_collector.resolve_workers(value, {})
+
+
 @pytest.fixture
 def worker_collection(tmp_path, monkeypatch):
     registry = tmp_path / "sources.yaml"
@@ -41,6 +73,7 @@ def worker_collection(tmp_path, monkeypatch):
         ("  workers: 16\n", [], 16),
         ("", ["--workers", "1"], 1),
         ("", ["--workers", "16"], 16),
+        ("", ["--workers", "8"], 8),
         ("  workers: 4\n", ["--workers", "8"], 8),
         ("  workers: null\n", ["--workers", "2"], 2),
     ],
@@ -87,12 +120,14 @@ def test_worker_configuration_preserves_sequential_collection(
     assert sleep.call_args_list == [call(0.25), call(0.25)]
     events = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert events[0]["event"] == "collector_start"
-    assert events[0]["workers"] == expected
+    assert events[0]["workers_configured"] == expected
+    assert events[0]["workers_effective"] == 1
+    assert events[0]["execution_mode"] == "sequential"
 
 
 @pytest.mark.parametrize(
     "value",
-    ["0", "-1", "17", "true", "false", "1.0", "1.5", '"4"', "null", "[]", "{}"],
+    ["0", "-1", "17", "true", "false", "1.0", "4.5", '"4"', "null", "[]", "{}"],
 )
 def test_invalid_yaml_workers_have_no_collection_side_effects(
     worker_collection, monkeypatch, capsys, value

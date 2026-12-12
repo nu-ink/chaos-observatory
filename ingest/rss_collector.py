@@ -23,6 +23,31 @@ import feedparser
 import requests
 import yaml
 
+DEFAULT_WORKERS = 1
+MIN_WORKERS = 1
+MAX_WORKERS = 16
+
+
+def resolve_workers(cli_workers: int | None, defaults: dict[str, Any]) -> int:
+    """Resolve and validate configured workers without changing execution mode."""
+    workers = (
+        cli_workers
+        if cli_workers is not None
+        else defaults.get("workers", DEFAULT_WORKERS)
+    )
+    # bool is an int subclass, so require the exact integer type.
+    if type(workers) is not int or not MIN_WORKERS <= workers <= MAX_WORKERS:
+        origin = (
+            "argument --workers:"
+            if cli_workers is not None
+            else "invalid YAML configuration: defaults.workers"
+        )
+        raise ValueError(
+            f"{origin} must be an integer between {MIN_WORKERS} and {MAX_WORKERS} "
+            "(booleans are not allowed)"
+        )
+    return workers
+
 
 @dataclass
 class FeedConfig:
@@ -156,11 +181,9 @@ def collect(argv=None) -> CollectionSummary | None:
         "--workers",
         type=int,
         default=None,
-        help="Maximum concurrent feed workers (1-16)",
+        help="Configured feed worker count (1-16); execution remains sequential",
     )
     args = ap.parse_args(argv)
-    if args.workers is not None and not 1 <= args.workers <= 16:
-        ap.error("argument --workers: must be an integer between 1 and 16")
 
     sources_path = Path(args.sources)
     if not sources_path.exists():
@@ -169,13 +192,12 @@ def collect(argv=None) -> CollectionSummary | None:
 
     cfg, sources = load_sources_yaml(sources_path)
     defaults = cfg.get("defaults", {})
-    workers = args.workers if args.workers is not None else defaults.get("workers", 1)
-    if type(workers) is not int or not 1 <= workers <= 16:
-        print(
-            "ERROR: invalid YAML configuration: defaults.workers must be an integer "
-            "between 1 and 16 (booleans are not allowed)",
-            file=sys.stderr,
-        )
+    try:
+        workers = resolve_workers(args.workers, defaults)
+    except ValueError as exc:
+        if args.workers is not None:
+            ap.error(str(exc))
+        print(f"ERROR: {exc}", file=sys.stderr)
         return None
     timeout_sec = int(defaults.get("fetch_timeout_sec", 20))
     user_agent = str(defaults.get("user_agent", "Chaos-Observatory/0.1"))
@@ -189,7 +211,9 @@ def collect(argv=None) -> CollectionSummary | None:
         "run_started_utc": _utc_now_iso(),
         "sources_file": str(sources_path),
         "max_items_per_feed": max_items,
-        "workers": workers,
+        "workers_configured": workers,
+        "workers_effective": 1,
+        "execution_mode": "sequential",
     }
 
     print(json.dumps({"event": "collector_start", **run_meta}, ensure_ascii=False))
