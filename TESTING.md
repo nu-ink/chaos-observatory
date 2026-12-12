@@ -57,6 +57,12 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_replay.py`. Replay the two-region RSS fixture in the same UTC partition and verify normalized article identities, all analyzer document counts, and actual Markdown totals and per-source counts. A third poll includes one additional article. Normalization retains the first record for a nonblank source ID and exact URL within each input file; it does not rewrite raw observations, discard records missing identity, merge reports across sources, or deduplicate across dates. A changed article body at the same exact URL remains available in raw data but does not replace the first normalized record in that partition.
 
+## SQLite recovery drill (CO-DB-001)
+
+Run `python -m pytest -q tests/test_sqlite_recovery.py`. The drill uses only temporary files and the real schema and DB wrapper. It checkpoints the schema, disables automatic checkpointing in the test connection, and commits a linked run, source, raw item, document and analysis result to the WAL (write-ahead log). Copying just the main file passes SQLite's integrity check but misses the document. The SQLite backup API captures it, and a restore to a third path preserves it even after deletion from the live test database. Verification checks integrity, foreign keys, exact counts and the document returned by a date/source/region query, as well as the raw and analysis result payloads.
+
+For a manual drill, identify the database used by the process being tested and practice on a nonproduction copy. The wrapper's default is `data/chaos_observatory.sqlite3`; do not assume the configured path or the checked-in `storage/chaos.db` is the active database. Use SQLite's online backup API, not a filesystem copy of the main database while it is open in WAL mode. Back up to a new file, restore from that snapshot to a second new file, and validate integrity, foreign keys, expected counts and known records before relying on the backup. Never restore over the live file for a drill. The regression does not verify operational scheduling, retention, production recovery, or the JSONL inputs and report artifacts used by the default pipeline.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |
