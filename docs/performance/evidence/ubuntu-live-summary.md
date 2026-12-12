@@ -1,9 +1,10 @@
 # Independent Ubuntu repeated live summary
 
 Provenance: operator-supplied measured summary for `4b6948d5ad7c7165471ac2d257871855039a9406`.
-Rendered locally; the raw `ubuntu-live.json` campaign is unavailable and its import
-and failure-identity review remain pending. These statistics do not identify the
-failed source in each of the twelve runs. Initial CO-SRC-001 evidence remains separate.
+Rendered locally from operator-supplied statistics. The
+[raw live export](ubuntu-live.json) is available for full campaign-schema validation
+and the audit of unsuccessful feeds across the twelve runs. Initial CO-SRC-001
+evidence remains separate.
 Environment: Ubuntu VMware, Python 3.12.16, 2 vCPUs, approximately 15 GiB RAM.
 Seed 20261211; three measured trials per configuration, no live warm-ups.
 

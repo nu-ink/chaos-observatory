@@ -151,7 +151,8 @@ warm-ups and 12 measured live runs. Controlled equivalence and hostname/capacity
 audits pass; invalid structured logs are zero in both modes. Live hostname/cooldown
 audits were not measured. Eight workers is the preferred operational setting based
 on observed performance/resource results; the application/registry default remains
-one. Raw campaign import and per-run failure identity review are still pending.
+one. The raw Ubuntu exports are available for schema validation and per-run
+failure-identity review.
 See the [performance report](docs/performance/CO-PERF-001.md) for acceptance provenance
 and operational instructions. Deployment approval and full-pipeline configuration
 wiring remain separate; no architecture or application feature is added by closure.

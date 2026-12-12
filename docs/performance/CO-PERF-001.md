@@ -2,9 +2,9 @@
 
 Local work date: **December 11, 2026, America/Chicago**. Machine artifacts and commit
 timestamps use UTC (December 12). Status: **engineering validation complete** using
-the supplied independent Ubuntu measurements and fresh local closure checks. Raw VM
-campaign import and the repeated failure-identity audit remain pending under the
-closure assignment's permitted summary-evidence fallback. Production deployment and
+the supplied independent Ubuntu measurements and fresh local closure checks.
+The raw Ubuntu exports are available for full campaign-schema validation and
+a failure-identity audit across the twelve live runs. Production deployment and
 integration approval remain separate. Default workers remain **1**; main is unmerged.
 
 ## 1. Executive summary
@@ -31,10 +31,11 @@ Closure evidence: [typed independent summary](evidence/ubuntu-acceptance-summary
 [repeated live summary](evidence/ubuntu-live-summary.md),
 [Ruff provenance](evidence/static-analysis-provenance.json), and
 [fresh local closure validation](evidence/closure-validation-local.json).
-The requested `ubuntu-controlled.json` and `ubuntu-live.json` raw files are absent;
-the new summary files are locally rendered from supplied measured statistics, not
-represented as imported raw exports. The summary passes its separate Draft 2020-12
-schema. Raw campaigns cannot yet be checked against `benchmarks/campaign.schema.json`.
+The raw [controlled](evidence/ubuntu-controlled.json) and
+[live](evidence/ubuntu-live.json) exports are available. The summary files were
+rendered earlier from supplied measured statistics under the permitted fallback.
+The summary passes its separate Draft 2020-12 schema. Validation of the raw
+campaigns against `benchmarks/campaign.schema.json` remains pending.
 
 ## 2. Original performance problem
 
@@ -292,8 +293,9 @@ The operator observed failure in 4/4 worker configurations, taking
 0.138/0.142/0.107/0.199 seconds for 1/2/4/8 workers. Coverage was 97.5% in every run.
 It failed sequentially too; no evidence attributes this failure to concurrency.
 The repeated live summary reports 97.5% success but does not supply per-run failure
-identities. The raw exports are unavailable, so **the same-source claim for all twelve
-repeated runs is not verified**. CO-SRC-001 stays open. Validation must continue
+identities. The raw live export is available for the audit. Whether the same
+source failed in all twelve runs remains unverified. CO-SRC-001 stays open.
+Validation must continue
 rejecting invalid feeds. The registry was not disabled or replaced.
 Inspect provider responses/redirects and evaluate an official feed as a separate
 remediation; no replacement has been identified and verified here.
@@ -421,7 +423,7 @@ separate approved deployment task (CO-004), not an implemented closure feature.
 ## 16. Independent Ubuntu reproduction
 
 The independent campaign is already reported complete; do not rerun public feeds
-merely to close this work. Import/review the existing raw exports when available.
+merely to close this work. Use the existing raw exports for the remaining audit.
 The following historical reproduction recipe is retained for a future separately
 authorized campaign. Run from the feature-branch checkout with its validated `.venv` and publisher
 permission to execute the live portion. The original VM evidence directory must
@@ -465,12 +467,12 @@ python -m benchmarks.analyze_ingestion_benchmark "$OUT/live"
 | Regression, dependencies, app/security, packaging | Passed locally and in supplied independent Ubuntu/Python 3.12.16 evidence |
 | Static analysis provenance | No new findings; expanded baseline 33 → final 32 on Unix, with all inherited conditions verified |
 | Final independent Python 3.12 and repeated live campaign | Supplied results incorporated: 32 measured runs plus four controlled warm-ups; 214 regression passes |
-| Raw campaign import / schema / twelve-run failure identities | Pending archival/audit follow-up; typed summaries validated under the assignment's explicit fallback |
+| Raw campaign exports / schema / twelve-run failure identities | Exports available. Full campaign-schema validation and the failure-identity audit remain pending. Typed summaries validated under the permitted fallback. |
 | Documentation and source-health finding | Recorded; unhealthy source remains open |
 | Deployment/default/merge approval | Pending; no merge or default change performed |
 
 **CO-PERF-001 engineering validation is complete on the supplied measured evidence
 and fresh local checks.** The branch is ready for integration review, not an automatic
-merge or deployment. Raw export import/schema verification and twelve-run failure
+merge or deployment. Raw campaign-schema validation and twelve-run failure
 identity review remain explicit follow-ups; CO-SRC-001 stays open. No default-worker
 change or production approval is implied.

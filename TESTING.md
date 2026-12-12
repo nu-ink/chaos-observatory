@@ -163,12 +163,13 @@ both modes. The 75% controlled success rate is intentional fixture failure cover
 the live rate is 97.5%. Live overlap/cooldown and controlled-equivalence are null
 (unmeasured/not applicable), never substituted with zero.
 
-The raw `ubuntu-controlled.json` and `ubuntu-live.json` exports are absent locally.
+The [controlled](docs/performance/evidence/ubuntu-controlled.json) and
+[live](docs/performance/evidence/ubuntu-live.json) raw Ubuntu exports are available.
 The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and its
-Markdown tables are rendered from the supplied statistics with that limitation
-explicit. Draft 2020-12 schema and semantic checks pass for this summary envelope;
-full campaign-schema validation and twelve-run failure-identity verification await
-raw import. No new public requests were made for closure.
+Markdown tables were rendered earlier from the supplied statistics. The summary
+passes its Draft 2020-12 schema and semantic checks. Full campaign-schema
+validation and failure-identity verification across the twelve live runs remain
+pending. Closure used existing measurements.
 
 Fresh local closure on the same unchanged implementation (Python 3.11.1) passed
 **214 wheel-inclusive tests in 30.38 seconds**, with ten consecutive **147-test**
@@ -194,4 +195,4 @@ See [the complete provenance record](docs/performance/evidence/static-analysis-p
 The schema validator was installed only into an ignored temporary tooling target;
 application dependencies and Python source are unchanged. Engineering validation is
 complete on the supplied independent evidence and local checks; deployment/integration
-approval, raw archive import and source-health follow-up remain separate.
+approval, raw campaign validation and source-health follow-up remain separate.
