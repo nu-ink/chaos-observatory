@@ -26,8 +26,10 @@ import requests
 import yaml
 
 if __package__:
+    from .events import emit_event
     from .scheduler import SchedulerStats, schedule_fetches
 else:
+    from events import emit_event
     from scheduler import SchedulerStats, schedule_fetches
 
 DEFAULT_WORKERS = 1
@@ -278,7 +280,7 @@ def collect(argv=None) -> CollectionSummary | None:
         "execution_mode": "sequential" if workers == 1 else "concurrent",
     }
 
-    print(json.dumps({"event": "collector_start", **run_meta}, ensure_ascii=False))
+    emit_event({"event": "collector_start", **run_meta})
 
     total_written = 0
     attempted = 0
@@ -297,18 +299,15 @@ def collect(argv=None) -> CollectionSummary | None:
                 if getattr(parsed, "bozo", False):
                     # bozo_exception is often non-fatal but indicates parsing issues
                     bozo_exc = getattr(parsed, "bozo_exception", None)
-                    print(
-                        json.dumps(
-                            {
-                                "event": "feed_parse_warning",
-                                "source_id": src.id,
-                                "feed_url": feed.url,
-                                "warning": str(bozo_exc),
-                                "ts_utc": _utc_now_iso(),
-                            },
-                            ensure_ascii=False,
-                        ),
-                        file=sys.stderr,
+                    emit_event(
+                        {
+                            "event": "feed_parse_warning",
+                            "source_id": src.id,
+                            "feed_url": feed.url,
+                            "warning": str(bozo_exc),
+                            "ts_utc": _utc_now_iso(),
+                        },
+                        error=True,
                     )
 
                 parsed_entries = list(parsed.get("entries", []))
@@ -341,21 +340,18 @@ def collect(argv=None) -> CollectionSummary | None:
                 total_written += written
                 succeeded += 1
 
-                print(
-                    json.dumps(
-                        {
-                            "event": "feed_fetched",
-                            "fetch_seconds": round(result.fetch_seconds, 3),
-                            "schedule_seconds": round(result.schedule_seconds, 3),
-                            "source_id": src.id,
-                            "feed_url": feed.url,
-                            "items": len(entries),
-                            "written": written,
-                            "out": str(out_path),
-                            "ts_utc": _utc_now_iso(),
-                        },
-                        ensure_ascii=False,
-                    )
+                emit_event(
+                    {
+                        "event": "feed_fetched",
+                        "fetch_seconds": round(result.fetch_seconds, 3),
+                        "schedule_seconds": round(result.schedule_seconds, 3),
+                        "source_id": src.id,
+                        "feed_url": feed.url,
+                        "items": len(entries),
+                        "written": written,
+                        "out": str(out_path),
+                        "ts_utc": _utc_now_iso(),
+                    },
                 )
 
             except (
@@ -365,20 +361,17 @@ def collect(argv=None) -> CollectionSummary | None:
                 feedparser.UndeclaredNamespace,
                 InvalidFeedResponse,
             ) as ex:
-                print(
-                    json.dumps(
-                        {
-                            "event": "feed_fetch_error",
-                            "fetch_seconds": round(result.fetch_seconds, 3),
-                            "schedule_seconds": round(result.schedule_seconds, 3),
-                            "source_id": src.id,
-                            "feed_url": feed.url,
-                            "error": repr(ex),
-                            "ts_utc": _utc_now_iso(),
-                        },
-                        ensure_ascii=False,
-                    ),
-                    file=sys.stderr,
+                emit_event(
+                    {
+                        "event": "feed_fetch_error",
+                        "fetch_seconds": round(result.fetch_seconds, 3),
+                        "schedule_seconds": round(result.schedule_seconds, 3),
+                        "source_id": src.id,
+                        "feed_url": feed.url,
+                        "error": repr(ex),
+                        "ts_utc": _utc_now_iso(),
+                    },
+                    error=True,
                 )
 
             if workers == 1:
@@ -404,31 +397,28 @@ def collect(argv=None) -> CollectionSummary | None:
         failed=failed,
         total_written=total_written,
     )
-    print(
-        json.dumps(
-            {
-                "event": "collector_done",
-                "status": summary.status,
-                "attempted": summary.attempted,
-                "succeeded": summary.succeeded,
-                "failed": summary.failed,
-                "total_written": summary.total_written,
-                "ingestion_seconds": round(time.monotonic() - started, 3),
-                "peak_in_flight": (
-                    stats.peak_in_flight if workers > 1 else min(attempted, 1)
-                ),
-                **(
-                    {
-                        "distinct_configured_hostnames": stats.distinct_hostnames,
-                        "peak_outstanding": stats.peak_outstanding,
-                    }
-                    if workers > 1
-                    else {}
-                ),
-                "ts_utc": _utc_now_iso(),
-            },
-            ensure_ascii=False,
-        )
+    emit_event(
+        {
+            "event": "collector_done",
+            "status": summary.status,
+            "attempted": summary.attempted,
+            "succeeded": summary.succeeded,
+            "failed": summary.failed,
+            "total_written": summary.total_written,
+            "ingestion_seconds": round(time.monotonic() - started, 3),
+            "peak_in_flight": (
+                stats.peak_in_flight if workers > 1 else min(attempted, 1)
+            ),
+            **(
+                {
+                    "distinct_configured_hostnames": stats.distinct_hostnames,
+                    "peak_outstanding": stats.peak_outstanding,
+                }
+                if workers > 1
+                else {}
+            ),
+            "ts_utc": _utc_now_iso(),
+        },
     )
     return summary
 
