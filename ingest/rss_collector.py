@@ -66,6 +66,21 @@ class SourceConfig:
 
 
 @dataclass(frozen=True)
+class FeedJob:
+    index: int
+    source: SourceConfig
+    feed: FeedConfig
+
+
+@dataclass(frozen=True)
+class FetchResult:
+    job: FeedJob
+    parsed: feedparser.FeedParserDict | None
+    error: Exception | None
+    fetch_seconds: float
+
+
+@dataclass(frozen=True)
 class CollectionSummary:
     day: str
     status: str
@@ -149,6 +164,25 @@ def fetch_feed(
     return feedparser.parse(response.content)
 
 
+def fetch_job(job: FeedJob, timeout_sec: int, user_agent: str) -> FetchResult:
+    """Retrieve one feed, returning anticipated retrieval failures with timing."""
+    started = time.perf_counter()
+    parsed = None
+    error = None
+    try:
+        parsed = fetch_feed(
+            job.feed.url, timeout_sec=timeout_sec, user_agent=user_agent
+        )
+    except (
+        requests.RequestException,
+        UnicodeError,
+        feedparser.CharacterEncodingUnknown,
+        feedparser.UndeclaredNamespace,
+    ) as exc:
+        error = exc
+    return FetchResult(job, parsed, error, time.perf_counter() - started)
+
+
 def write_jsonl(path: Path, rows: Iterable[Dict[str, Any]]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -227,11 +261,14 @@ def collect(argv=None) -> CollectionSummary | None:
             continue
 
         for feed in src.feeds:
+            job = FeedJob(index=attempted, source=src, feed=feed)
             attempted += 1
+            # Unexpected retrieval errors must escape the processing error handler.
+            result = fetch_job(job, timeout_sec=timeout_sec, user_agent=user_agent)
             try:
-                parsed = fetch_feed(
-                    feed.url, timeout_sec=timeout_sec, user_agent=user_agent
-                )
+                if result.error is not None:
+                    raise result.error
+                parsed = result.parsed
 
                 if getattr(parsed, "bozo", False):
                     # bozo_exception is often non-fatal but indicates parsing issues
@@ -282,6 +319,7 @@ def collect(argv=None) -> CollectionSummary | None:
                     json.dumps(
                         {
                             "event": "feed_fetched",
+                            "fetch_seconds": round(result.fetch_seconds, 3),
                             "source_id": src.id,
                             "feed_url": feed.url,
                             "items": len(entries),
@@ -298,6 +336,7 @@ def collect(argv=None) -> CollectionSummary | None:
                     json.dumps(
                         {
                             "event": "feed_fetch_error",
+                            "fetch_seconds": round(result.fetch_seconds, 3),
                             "source_id": src.id,
                             "feed_url": feed.url,
                             "error": repr(ex),
