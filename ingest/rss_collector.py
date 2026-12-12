@@ -119,7 +119,6 @@ def fetch_feed(
     url: str, timeout_sec: int, user_agent: str
 ) -> feedparser.FeedParserDict:
     headers = {"User-Agent": user_agent}
-    feedparser.USER_AGENT = user_agent
     response = requests.get(url, headers=headers, timeout=timeout_sec)
     response.raise_for_status()
     return feedparser.parse(response.content)

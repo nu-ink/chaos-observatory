@@ -286,22 +286,23 @@ class TestFetchFeed:
 
     @patch.object(rss_collector, "requests")
     @patch.object(rss_collector, "feedparser")
-    def test_fetch_feed_sets_user_agent(self, mock_feedparser, mock_requests):
-        """Test that user agent is set before parsing."""
+    def test_fetch_feed_sends_user_agent_header(self, mock_feedparser, mock_requests):
+        """Verify the HTTP User-Agent without modifying parser state."""
         mock_response = mock_requests.get.return_value
         mock_response.content = b"<rss></rss>"
         mock_feedparser.parse.return_value = {"entries": []}
+        mock_feedparser.USER_AGENT = "original-agent"
 
         rss_collector.fetch_feed(
             "https://example.com/feed.xml", timeout_sec=20, user_agent="Test-Agent/1.0"
         )
 
-        assert mock_feedparser.USER_AGENT == "Test-Agent/1.0"
         mock_requests.get.assert_called_once_with(
             "https://example.com/feed.xml",
             headers={"User-Agent": "Test-Agent/1.0"},
             timeout=20,
         )
+        assert mock_feedparser.USER_AGENT == "original-agent"
         mock_response.raise_for_status.assert_called_once_with()
         mock_feedparser.parse.assert_called_once_with(b"<rss></rss>")
 
