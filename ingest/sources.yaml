@@ -8,6 +8,7 @@ defaults:
   fetch_timeout_sec: 20
   user_agent: "Chaos-Observatory/0.1 (+https://example.invalid)"
   max_items_per_feed: 50
+  workers: 1
 
 sources:
   - id: bbc_world

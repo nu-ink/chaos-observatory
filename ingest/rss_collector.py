@@ -152,7 +152,15 @@ def collect(argv=None) -> CollectionSummary | None:
     ap.add_argument(
         "--sleep", type=float, default=0.5, help="Sleep between feed fetches (seconds)"
     )
+    ap.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Maximum concurrent feed workers (1-16)",
+    )
     args = ap.parse_args(argv)
+    if args.workers is not None and not 1 <= args.workers <= 16:
+        ap.error("argument --workers: must be an integer between 1 and 16")
 
     sources_path = Path(args.sources)
     if not sources_path.exists():
@@ -161,6 +169,14 @@ def collect(argv=None) -> CollectionSummary | None:
 
     cfg, sources = load_sources_yaml(sources_path)
     defaults = cfg.get("defaults", {})
+    workers = args.workers if args.workers is not None else defaults.get("workers", 1)
+    if type(workers) is not int or not 1 <= workers <= 16:
+        print(
+            "ERROR: invalid YAML configuration: defaults.workers must be an integer "
+            "between 1 and 16 (booleans are not allowed)",
+            file=sys.stderr,
+        )
+        return None
     timeout_sec = int(defaults.get("fetch_timeout_sec", 20))
     user_agent = str(defaults.get("user_agent", "Chaos-Observatory/0.1"))
     max_items_default = int(defaults.get("max_items_per_feed", 50))
@@ -173,6 +189,7 @@ def collect(argv=None) -> CollectionSummary | None:
         "run_started_utc": _utc_now_iso(),
         "sources_file": str(sources_path),
         "max_items_per_feed": max_items,
+        "workers": workers,
     }
 
     print(json.dumps({"event": "collector_start", **run_meta}, ensure_ascii=False))
