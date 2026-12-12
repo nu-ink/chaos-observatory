@@ -1,0 +1,98 @@
+{
+  "local_date": "2026-12-11",
+  "timezone": "America/Chicago",
+  "python": "3.11.1",
+  "code_commit": "3d06b06cecfb4f616aa9d4e79404140af3924e3c",
+  "full_regression": {
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 30.58,
+    "wheel_supplied": true
+  },
+  "ingestion_repeated": {
+    "runs": 10,
+    "passed_per_run": 147,
+    "total_passes": 1470,
+    "failed": 0,
+    "pytest_seconds": [
+      1.88,
+      1.74,
+      1.74,
+      1.77,
+      2.11,
+      2.19,
+      2.01,
+      1.87,
+      1.82,
+      1.72
+    ],
+    "mean_pytest_seconds": 1.885
+  },
+  "source_health": {
+    "passed": 23,
+    "seconds": 2.51
+  },
+  "benchmark_contracts": {
+    "passed": 13
+  },
+  "ruff": {
+    "baseline": 31,
+    "current": 31,
+    "newDiagnostics": [],
+    "removedOrEdited": [],
+    "scope": [
+      "ingest/rss_collector.py",
+      "ingest/scheduler.py",
+      "ingest/normalize.py",
+      "ingest/events.py",
+      "tests/test_ingest_concurrent.py",
+      "tests/test_ingest_fetch_jobs.py",
+      "tests/test_ingest_workers.py",
+      "tests/test_ingest.py",
+      "tests/test_pipeline_source_health.py",
+      "tests/test_benchmarks.py",
+      "tests/test_ingest_logging.py",
+      "tests/test_packaging.py",
+      "benchmarks/*.py"
+    ]
+  },
+  "bandit_ingest": {
+    "findings": 0,
+    "lines": 712,
+    "disabled_checks": 0
+  },
+  "bandit_benchmark_sources": {
+    "findings": 0,
+    "lines": 946,
+    "reviewed_line_specific_annotations": 3,
+    "note": "subprocess import and two fixed argument-vector invocations; no shell"
+  },
+  "exploratory_recursive_benchmark_scan": {
+    "low_findings": 16,
+    "note": "Included ignored retained build copies of unrelated existing source. Final implementation scan uses benchmark Python source files only; no unrelated code remediated."
+  },
+  "dependencies": "pip check passed",
+  "wheel": {
+    "filename": "chaos_observatory-0.1.0-py3-none-any.whl",
+    "sha256": "f47391fcfb0007d43a17395069a7654e173c31b6add5c679b8d9078869c9e75e",
+    "standard_isolated_build": true,
+    "isolated_imports_passed": true,
+    "required_new_modules": [
+      "ingest/events.py",
+      "ingest/scheduler.py"
+    ]
+  },
+  "registry_sha256": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "unavailable": [
+    "Final Python 3.12 execution",
+    "Independent Ubuntu VM access",
+    "Repeated post-fix live benchmark campaign"
+  ],
+  "not_performed": [
+    "merge into main",
+    "default worker change",
+    "source registry edits",
+    "historical benchmark log repair"
+  ]
+}
