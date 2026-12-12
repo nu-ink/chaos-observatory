@@ -4,6 +4,7 @@ import ctypes
 import os
 import platform
 import shutil
+import time
 from ctypes import wintypes
 from pathlib import Path
 
@@ -104,4 +105,7 @@ def environment_metadata(directory: Path):
         "logical_processors": os.cpu_count(),
         "memory_capacity_bytes": memory,
         "disk_available_bytes": shutil.disk_usage(directory).free,
+        "scheduling_clock_resolution_seconds": time.get_clock_info(
+            "perf_counter"
+        ).resolution,
     }

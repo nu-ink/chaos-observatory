@@ -115,7 +115,7 @@ class FixtureServer:
                 event = {
                     "feed_index": index,
                     "host": feed.host,
-                    "start": time.monotonic(),
+                    "start": time.perf_counter(),
                 }
                 with owner.condition:
                     owner.active += 1
@@ -138,7 +138,7 @@ class FixtureServer:
                     # Expected when the controlled client timeout expires.
                     pass
                 finally:
-                    event["end"] = time.monotonic()
+                    event["end"] = time.perf_counter()
                     with owner.condition:
                         owner.trace.append(event)
                         owner.active -= 1
@@ -208,11 +208,17 @@ class FixtureServer:
                 overlaps += second["start"] < first["end"]
                 # HTTP observation tolerance; scheduler deadlines are separately tested with virtual clocks.
                 violations += second["start"] - first["end"] < cooldown - 0.002
+        # Timed-out handlers can outlive the client; they do not prove client parallelism.
+        completed_requests = [
+            event
+            for event in self.trace
+            if self.feeds[event["feed_index"]].kind != "timeout"
+        ]
         parallel = any(
             first["host"] != second["host"]
             and max(first["start"], second["start"]) < min(first["end"], second["end"])
-            for index, first in enumerate(self.trace)
-            for second in self.trace[index + 1 :]
+            for index, first in enumerate(completed_requests)
+            for second in completed_requests[index + 1 :]
         )
         return {
             "same_host_overlaps": overlaps,
@@ -220,6 +226,8 @@ class FixtureServer:
             "independent_host_overlap_observed": parallel,
             "request_count": len(self.trace),
             "clock_tolerance_seconds": 0.002,
+            "clock": "perf_counter",
+            "clock_resolution_seconds": time.get_clock_info("perf_counter").resolution,
         }
 
     def manifest(self):

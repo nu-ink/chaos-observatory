@@ -13,7 +13,8 @@ The limit bounds result count, not individual HTTP response size. Backpressure c
 reduce parallelism behind a slow early feed. One admission slot is reserved for
 the next ordered job whenever it is still pending, so backpressure cannot deadlock.
 
-Cooldown starts when the scheduling thread observes completion (including expected
+Cooldown uses the high-resolution monotonic perf_counter clock. It starts when
+the scheduling thread observes completion (including expected
 failures), conservatively extending the minimum delay if the caller is processing.
 Scheduling delay measures time from scheduler start to submission, including host
 cooldown, capacity waits, and consumer backpressure. workers_effective in collector
@@ -77,7 +78,7 @@ def schedule_fetches(
     cooldown: float,
     stats: SchedulerStats | None = None,
     *,
-    clock: Callable[[], float] = time.monotonic,
+    clock: Callable[[], float] = time.perf_counter,
     pause: Callable[[float], None] = time.sleep,
 ) -> Generator[FetchResult, None, None]:
     """Fetch eligible hosts with bounded admission and yield in original order.
