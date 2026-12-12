@@ -75,3 +75,130 @@ For a manual drill, identify the database used by the process being tested and p
 | Backup and restore | Use a temporary SQLite database and restore to a separate path. Verify integrity, representative queries and row counts; never overwrite the source database. |
 
 The table defines validation targets. See the verified offline end-to-end scope above and track remaining work in [Roadmap](ROADMAP.md).
+
+## CO-PERF-001 Windows implementation validation (historical)
+
+Local validation on December 11, 2026 (America/Chicago; artifact timestamps use UTC)
+used Windows, Python **3.11.1**, pytest 9.2.0 and code through `3d06b06`.
+Python 3.12 was not available locally. At that stage, final independent 3.12 results
+were pending; the closure evidence below now supplies them for `4b6948d`.
+Historical totals above remain tied to their own commits.
+
+| Check | Actual local result |
+| --- | --- |
+| Full suite with final wheel supplied | **214 passed, 0 skipped, 30.58 seconds** |
+| Ten consecutive ingestion suites after logging and benchmark implementation | **147 passed per run; 1,470 successful test executions, zero failures**; mean pytest-reported duration 1.885 seconds |
+| Source-health integration | **23 passed**; fixture cases run with workers 1 and 4 |
+| Benchmark harness contracts | **13 passed**; local HTTP only, no public requests |
+| Ruff baseline comparison | **31 existing diagnostics unchanged** by rule and mapped location across the frozen scope; no new findings |
+| Bandit recursive `ingest/` | **0 findings**, 712 scanned lines, no disabled checks |
+| Benchmark source-only Bandit | **0 findings**, 946 scanned lines; three reviewed, line-specific subprocess annotations |
+| Dependency integrity | `python -m pip check` passed |
+| Wheel | Standard isolated `pip wheel --no-deps` build passed; artifact tests and isolated wheel imports of collector, events and scheduler passed |
+| CLI | Collector `--help` passed; worker default remains 1 |
+
+The wheel SHA-256 is
+`f47391fcfb0007d43a17395069a7654e173c31b6add5c679b8d9078869c9e75e`.
+Builds used new ignored source-copy/output directories to preserve checkout metadata.
+Without `CHAOS_TEST_WHEEL_DIR`, the existing artifact test remains an intentional skip.
+The existing `datetime.utcnow()` warning is relevant to Python 3.12; this local 3.11
+run does not clear CO-QUAL-005. No unrelated lint debt was automatically fixed.
+
+Concurrency tests use events, barriers and injected clocks rather than performance
+thresholds. They cover actual parallel work, capacity, host normalization/exclusion,
+cooldowns including failures, independent-host progress, bounded ordering, record
+equivalence, thread ownership, exception propagation and executor cleanup. Existing
+pipeline health and same-day replay cases run in both execution modes.
+
+`tests/test_ingest_logging.py` first reproduces the old large-stdout/split-newline
+failure in a real merged pipe. Sequential and concurrent subprocess collection then
+verify every success, failure, parser warning, start and summary physical line with
+`json.loads()`, including Unicode and preserved summary fields. Unit-only mocked
+printing would not establish this property.
+
+`tests/test_benchmarks.py` exercises the real Requests/feedparser path on distinct
+loopback hostnames, ordered canonical hashes, summary outcomes, explicit unavailable
+resource values, seeded rotation, warm-up separation, malformed-log counting,
+credential rejection, isolated output paths and simulated live access-denial stops.
+CI does not issue public-feed benchmark requests.
+
+Reproduce the local gates in Bash from an activated environment:
+
+```bash
+git diff --check
+for run in $(seq 1 10); do python -m pytest tests/test_ingest*.py -q || exit 1; done
+python -m pytest tests/test_pipeline_source_health.py -q
+python -m pytest tests/test_benchmarks.py -q
+python -m bandit -r ingest/
+python -m bandit benchmarks/*.py
+python -m ruff check ingest/ benchmarks/*.py tests/test_ingest*.py \
+  tests/test_benchmarks.py tests/test_packaging.py tests/test_pipeline_source_health.py --statistics
+python -m pip check
+WHEEL_DIR=$(mktemp -d)
+python -m pip wheel --no-deps . --wheel-dir "$WHEEL_DIR"
+CHAOS_TEST_WHEEL_DIR="$WHEEL_DIR" python -m pytest -q
+python -m ingest.rss_collector --help
+```
+
+On Windows, expand test/source paths explicitly (for example using `rg --files`)
+and use UTF-8 mode for validators. Ruff still exits nonzero for the acknowledged
+baseline debt; compare its diagnostics rather than treating that as a clean lint pass.
+Scope benchmark code scans to its Python source
+files: recursive scans of generated `benchmarks/results/` also traverse retained
+build copies of unrelated packages and do not describe the benchmark implementation.
+
+The [benchmark guide](benchmarks/README.md) defines standard and smoke workloads,
+canonicalization exclusions, clock provenance, publisher cooldowns, metadata and
+statistics. The [performance report](docs/performance/CO-PERF-001.md) records the
+accepted controlled campaign, the preserved failed coarse-clock audit, live evidence,
+recommendations, independent acceptance and remaining raw-archive follow-ups.
+
+## Final independent Ubuntu acceptance and local closure
+
+The operator supplied independent measurements for `4b6948d` on Ubuntu VMware,
+Python 3.12.16, 2 vCPUs and approximately 15 GiB RAM: **214 passed, zero failed/skipped,
+one warning, 10.61 seconds**, successful wheel build, passing dependency integrity,
+and zero Bandit findings over **1,658 lines**. The warning remains the deprecated
+`datetime.utcnow()` path in `ml/ml_sentiment_shift.py` (CO-QUAL-005). The pre-import
+working tree was reported clean with branch divergence 0/0.
+
+Independent campaigns comprise **20 controlled measured runs + four warm-ups** and
+**12 live measured runs**. Controlled equivalence is true and every supplied
+controlled integrity counter is zero. Invalid structured log records are zero in
+both modes. The 75% controlled success rate is intentional fixture failure coverage;
+the live rate is 97.5%. Live overlap/cooldown and controlled-equivalence are null
+(unmeasured/not applicable), never substituted with zero.
+
+The [controlled](docs/performance/evidence/ubuntu-controlled.json) and
+[live](docs/performance/evidence/ubuntu-live.json) raw Ubuntu exports are available.
+The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and its
+Markdown tables were rendered earlier from the supplied statistics. The summary
+passes its Draft 2020-12 schema and semantic checks. Full campaign-schema
+validation and failure-identity verification across the twelve live runs remain
+pending. Closure used existing measurements.
+
+Fresh local closure on the same unchanged implementation (Python 3.11.1) passed
+**214 wheel-inclusive tests in 30.38 seconds**, with ten consecutive **147-test**
+ingestion runs (1,470 passes, zero failures). The fresh isolated wheel SHA-256 is
+`a8f2543e95c6bd095899188b30b830b1f6debc8f4935fe7410abdb00c9b9fec3`.
+Dependency integrity and recursive source Bandit passed: **zero findings, 1,658 lines**,
+three existing reviewed subprocess annotations. Generated build/validator artifacts
+under `benchmarks/results/` were excluded, not historical source code remediated.
+
+### Ruff scope and provenance
+
+The closure's exact expanded scope yields **29 inherited findings on Windows**:
+UP006 14, UP035 6, RUF059 4, UP045 3 and UP017 2. Unix adds **three inherited EXE001**
+conditions: unchanged shebangs and Git mode `100644` in `ingest/rss_collector.py`,
+`ingest/normalize.py`, and `tests/test_ingest.py`. Ruff documents that EXE001 is not
+enforced on Windows. The original narrow Unix 23 becomes expanded baseline 33 by
+adding ten inherited normalizer findings; removing BLE001 yields final **32**.
+The same-tool source/line comparison against `e52820d` matches every current diagnostic
+and finds no new ones. No code-quality remediation is needed or performed.
+The earlier local 31-finding scope additionally included two pipeline-health findings.
+See [the complete provenance record](docs/performance/evidence/static-analysis-provenance.json).
+
+The schema validator was installed only into an ignored temporary tooling target;
+application dependencies and Python source are unchanged. Engineering validation is
+complete on the supplied independent evidence and local checks; deployment/integration
+approval, raw campaign validation and source-health follow-up remain separate.

@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "schema_file": "ubuntu-acceptance-summary.schema.json",
+  "evidence_kind": "independent-ubuntu-measured-summary",
+  "validated_implementation_commit": "4b6948d5ad7c7165471ac2d257871855039a9406",
+  "provenance": {
+    "source": "Measured summaries supplied by the operator in CO-PERF-001 — Final Engineering Acceptance and Closure",
+    "raw_campaign_import_pending": true,
+    "raw_campaign_schema_validation_pending": true,
+    "repeated_failure_identity_verification_pending": true,
+    "full_campaign_files_available_locally": false,
+    "summary_markdown": "Rendered locally from supplied statistics; not imported raw VM files",
+    "raw_files_expected": [
+      "ubuntu-controlled.json",
+      "ubuntu-live.json"
+    ]
+  },
+  "environment": {
+    "os": "Ubuntu VMware VM",
+    "python": "3.12.16",
+    "vcpus": 2,
+    "memory_gib_approximate": 15,
+    "seed": 20261211
+  },
+  "source_registry_sha256": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "measured_runs": 32,
+  "warmup_runs": 4,
+  "controlled": {
+    "measured_repetitions_per_worker": 5,
+    "warmups_per_worker": 1,
+    "statistics": [
+      {
+        "workers": 1,
+        "runs": 5,
+        "min_seconds": 2.547,
+        "median_seconds": 2.549,
+        "mean_seconds": 2.564,
+        "max_seconds": 2.587,
+        "stdev_seconds": 0.021,
+        "runtime_reduction_percent": 0,
+        "speedup": 1,
+        "feed_success_rate": 0.75,
+        "peak_rss_kib_range": null,
+        "cpu_median_seconds": null,
+        "documents_per_second": null
+      },
+      {
+        "workers": 2,
+        "runs": 5,
+        "min_seconds": 1.711,
+        "median_seconds": 1.759,
+        "mean_seconds": 1.759,
+        "max_seconds": 1.802,
+        "stdev_seconds": 0.033,
+        "runtime_reduction_percent": 31.018,
+        "speedup": 1.45,
+        "feed_success_rate": 0.75,
+        "peak_rss_kib_range": null,
+        "cpu_median_seconds": null,
+        "documents_per_second": null
+      },
+      {
+        "workers": 4,
+        "runs": 5,
+        "min_seconds": 1.372,
+        "median_seconds": 1.384,
+        "mean_seconds": 1.387,
+        "max_seconds": 1.407,
+        "stdev_seconds": 0.013,
+        "runtime_reduction_percent": 45.697,
+        "speedup": 1.842,
+        "feed_success_rate": 0.75,
+        "peak_rss_kib_range": null,
+        "cpu_median_seconds": null,
+        "documents_per_second": null
+      },
+      {
+        "workers": 8,
+        "runs": 5,
+        "min_seconds": 1.219,
+        "median_seconds": 1.231,
+        "mean_seconds": 1.233,
+        "max_seconds": 1.248,
+        "stdev_seconds": 0.012,
+        "runtime_reduction_percent": 51.698,
+        "speedup": 2.07,
+        "feed_success_rate": 0.75,
+        "peak_rss_kib_range": null,
+        "cpu_median_seconds": null,
+        "documents_per_second": null
+      }
+    ],
+    "integrity": {
+      "controlled_equivalence": true,
+      "cooldown_violations": 0,
+      "expected_summary_discrepancies": 0,
+      "invalid_log_records": 0,
+      "mismatches": [],
+      "outstanding_limit_violations": 0,
+      "same_host_overlaps": 0,
+      "worker_capacity_violations": 0
+    },
+    "success_rate_note": "75% is the fixed workload's intentional invalid-feed, HTTP failure and timeout mix, not a production degradation"
+  },
+  "live": {
+    "measured_repetitions_per_worker": 3,
+    "warmups_per_worker": 0,
+    "statistics": [
+      {
+        "workers": 1,
+        "runs": 3,
+        "min_seconds": 52.095,
+        "median_seconds": 53.685,
+        "mean_seconds": 54.147,
+        "max_seconds": 56.66,
+        "stdev_seconds": 2.318,
+        "runtime_reduction_percent": 0,
+        "speedup": 1,
+        "peak_rss_kib_range": [
+          443140,
+          443352
+        ],
+        "cpu_median_seconds": 15.74,
+        "feed_success_rate": 0.975,
+        "documents_per_second": 20.49
+      },
+      {
+        "workers": 2,
+        "runs": 3,
+        "min_seconds": 28.393,
+        "median_seconds": 28.643,
+        "mean_seconds": 29.355,
+        "max_seconds": 31.03,
+        "stdev_seconds": 1.456,
+        "runtime_reduction_percent": 46.647,
+        "speedup": 1.874,
+        "peak_rss_kib_range": [
+          458476,
+          462228
+        ],
+        "cpu_median_seconds": 16.38,
+        "feed_success_rate": 0.975,
+        "documents_per_second": 38.404
+      },
+      {
+        "workers": 4,
+        "runs": 3,
+        "min_seconds": 24.844,
+        "median_seconds": 27.671,
+        "mean_seconds": 27.694,
+        "max_seconds": 30.568,
+        "stdev_seconds": 2.863,
+        "runtime_reduction_percent": 48.457,
+        "speedup": 1.94,
+        "peak_rss_kib_range": [
+          470108,
+          497912
+        ],
+        "cpu_median_seconds": 16.24,
+        "feed_success_rate": 0.975,
+        "documents_per_second": 39.753
+      },
+      {
+        "workers": 8,
+        "runs": 3,
+        "min_seconds": 24.357,
+        "median_seconds": 24.915,
+        "mean_seconds": 24.987,
+        "max_seconds": 25.689,
+        "stdev_seconds": 0.669,
+        "runtime_reduction_percent": 53.591,
+        "speedup": 2.155,
+        "peak_rss_kib_range": [
+          480644,
+          487964
+        ],
+        "cpu_median_seconds": 16.32,
+        "feed_success_rate": 0.975,
+        "documents_per_second": 44.151
+      }
+    ],
+    "integrity": {
+      "controlled_equivalence": null,
+      "same_host_overlaps": null,
+      "cooldown_violations": null,
+      "invalid_log_records": 0,
+      "collection_summary_discrepancies": 0,
+      "worker_capacity_violations": 0,
+      "outstanding_limit_violations": 0,
+      "stopped_prematurely": false
+    },
+    "failed_feed_identities": null,
+    "same_failed_source_all_12_runs_verified": null,
+    "unavailable_note": "Host overlap/cooldown were not measured by the live analyzer; repeated unsuccessful-feed identities require raw campaign import."
+  },
+  "independent_validation": {
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": 10.61,
+    "wheel_build": "successful",
+    "dependency_integrity": "passed",
+    "bandit_findings": 0,
+    "security_scanned_lines": 1658,
+    "warning": "Deprecated datetime.utcnow() usage in ml/ml_sentiment_shift.py",
+    "working_tree_before_import": "clean",
+    "branch_divergence_before_import": "0/0"
+  },
+  "reported_ruff": {
+    "scope": "Expanded ingestion, benchmarks, test_ingest*, test_benchmarks and test_packaging",
+    "total": 32,
+    "rules": {
+      "UP006": 14,
+      "UP035": 6,
+      "RUF059": 4,
+      "EXE001": 3,
+      "UP045": 3,
+      "UP017": 2
+    },
+    "provenance_audit": "static-analysis-provenance.json"
+  },
+  "recommendation": {
+    "preferred_operational_workers": 8,
+    "application_default_workers": 1,
+    "measured_worker_configurations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "workers_16_measured": false,
+    "deployment_approval": "separate from engineering acceptance",
+    "live_sample_caveat": "Three live runs per configuration; no universal optimality or tail-latency claim."
+  }
+}

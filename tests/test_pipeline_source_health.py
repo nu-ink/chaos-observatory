@@ -42,12 +42,32 @@ class FixedDateTime(RealDateTime):
         return value.astimezone(tz) if tz is not None else value.replace(tzinfo=None)
 
 
-@pytest.fixture
-def offline_pipeline(monkeypatch, tmp_path):
+@pytest.fixture(params=[1, 4], ids=["sequential", "concurrent"])
+def offline_pipeline(monkeypatch, tmp_path, request):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(run_pipeline, "utc_day", lambda: DAY)
     monkeypatch.setattr(rss_collector, "datetime", FixedDateTime)
     monkeypatch.setattr(rss_collector.time, "sleep", lambda _: None)
+    original_schedule = rss_collector.schedule_fetches
+    virtual_time = 0.0
+
+    def pause(seconds):
+        nonlocal virtual_time
+        virtual_time += seconds
+
+    def offline_schedule(jobs, fetch, workers, cooldown, stats):
+        # All fixture URLs share one host: advance its cooldown without real sleeps.
+        return original_schedule(
+            jobs,
+            fetch,
+            workers,
+            cooldown,
+            stats,
+            clock=lambda: virtual_time,
+            pause=pause,
+        )
+
+    monkeypatch.setattr(rss_collector, "schedule_fetches", offline_schedule)
     monkeypatch.setattr(
         rss_collector.feedparser, "USER_AGENT", rss_collector.feedparser.USER_AGENT
     )
@@ -63,7 +83,10 @@ def offline_pipeline(monkeypatch, tmp_path):
             for index, url in enumerate(responses)
         ]
         Path("ingest/sources.yaml").write_text(
-            yaml.safe_dump({"sources": sources}), encoding="utf-8"
+            yaml.safe_dump(
+                {"defaults": {"workers": request.param}, "sources": sources}
+            ),
+            encoding="utf-8",
         )
 
         def fake_get(url, **_kwargs):

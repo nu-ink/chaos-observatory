@@ -1,0 +1,461 @@
+{
+  "baseline_commit": "e52820de082483357ec6abd417762f6f734a1056",
+  "final_implementation_commit": "4b6948d5ad7c7165471ac2d257871855039a9406",
+  "tool": "Ruff 0.17.7",
+  "platform": "Windows",
+  "baseline_diagnostics": 30,
+  "current_diagnostics": 29,
+  "baseline_rules": {
+    "UP035": 6,
+    "UP006": 14,
+    "UP017": 2,
+    "UP045": 3,
+    "BLE001": 1,
+    "RUF059": 4
+  },
+  "current_rules": {
+    "UP035": 6,
+    "UP006": 14,
+    "UP045": 3,
+    "UP017": 2,
+    "RUF059": 4
+  },
+  "new_diagnostics": [],
+  "removed_or_changed": [
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "BLE001",
+      "line": 256
+    }
+  ],
+  "unmatched_baseline": [],
+  "scope": [
+    "ingest/rss_collector.py",
+    "ingest/normalize.py",
+    "ingest/scheduler.py",
+    "ingest/events.py",
+    "ingest/__init__.py",
+    "benchmarks/__init__.py",
+    "benchmarks/fixtures.py",
+    "benchmarks/resources.py",
+    "benchmarks/collect_once.py",
+    "benchmarks/run_ingestion_benchmark.py",
+    "benchmarks/analyze_ingestion_benchmark.py",
+    "tests/test_ingest.py",
+    "tests/test_ingest_workers.py",
+    "tests/test_ingest_fetch_jobs.py",
+    "tests/test_ingest_concurrent.py",
+    "tests/test_ingest_logging.py",
+    "tests/test_benchmarks.py",
+    "tests/test_packaging.py"
+  ],
+  "provenance": "Direct local same-tool, same-filename stdin comparison of e52820d source to 4b6948d; changed line positions mapped using Git diff. Unix-only EXE001 conditions verified from tracked source and file modes.",
+  "baseline_diagnostic_locations": [
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 20,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 20,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 20,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 20,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 40,
+      "column": 12
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP017",
+      "line": 58,
+      "column": 25
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 61,
+      "column": 38
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 61,
+      "column": 44
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 61,
+      "column": 60
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 68,
+      "column": 14
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 89,
+      "column": 17
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP045",
+      "line": 89,
+      "column": 48
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 98,
+      "column": 36
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 98,
+      "column": 55
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 128,
+      "column": 44
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP017",
+      "line": 170,
+      "column": 24
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "BLE001",
+      "line": 256,
+      "column": 20
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP035",
+      "line": 5,
+      "column": 1
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP035",
+      "line": 5,
+      "column": 1
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 8,
+      "column": 40
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 17,
+      "column": 44
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP045",
+      "line": 27,
+      "column": 28
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP045",
+      "line": 27,
+      "column": 46
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 34,
+      "column": 24
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 34,
+      "column": 33
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 93,
+      "column": 35
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 73,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 100,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 124,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 142,
+      "column": 9
+    }
+  ],
+  "final_diagnostic_locations": [
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP035",
+      "line": 5,
+      "column": 1
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP035",
+      "line": 5,
+      "column": 1
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 8,
+      "column": 40
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 17,
+      "column": 44
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP045",
+      "line": 27,
+      "column": 28
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP045",
+      "line": 27,
+      "column": 46
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 34,
+      "column": 24
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 34,
+      "column": 33
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "UP006",
+      "line": 93,
+      "column": 35
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 22,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 22,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 22,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP035",
+      "line": 22,
+      "column": 1
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 74,
+      "column": 12
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP017",
+      "line": 112,
+      "column": 25
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 115,
+      "column": 38
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 115,
+      "column": 44
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 115,
+      "column": 60
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 122,
+      "column": 14
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 143,
+      "column": 17
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP045",
+      "line": 143,
+      "column": 48
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 152,
+      "column": 36
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 152,
+      "column": 55
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP006",
+      "line": 200,
+      "column": 44
+    },
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "UP017",
+      "line": 258,
+      "column": 24
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 73,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 100,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 124,
+      "column": 9
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "RUF059",
+      "line": 142,
+      "column": 9
+    }
+  ],
+  "unix_only_conditions": [
+    {
+      "file": "ingest/rss_collector.py",
+      "rule": "EXE001",
+      "line": 1,
+      "baseline_mode": "100644",
+      "final_mode": "100644",
+      "baseline_shebang": "#!/usr/bin/env python3",
+      "final_shebang": "#!/usr/bin/env python3",
+      "classification": "inherited"
+    },
+    {
+      "file": "ingest/normalize.py",
+      "rule": "EXE001",
+      "line": 1,
+      "baseline_mode": "100644",
+      "final_mode": "100644",
+      "baseline_shebang": "#!/usr/bin/env python3",
+      "final_shebang": "#!/usr/bin/env python3",
+      "classification": "inherited"
+    },
+    {
+      "file": "tests/test_ingest.py",
+      "rule": "EXE001",
+      "line": 1,
+      "baseline_mode": "100644",
+      "final_mode": "100644",
+      "baseline_shebang": "#!/usr/bin/env python3",
+      "final_shebang": "#!/usr/bin/env python3",
+      "classification": "inherited"
+    }
+  ],
+  "equivalent_unix_totals": {
+    "original_narrow": 23,
+    "expanded_before_project": 33,
+    "expanded_final": 32,
+    "scope_added_normalizer": 10,
+    "removed_BLE001": 1,
+    "new_findings": 0
+  },
+  "reported_unix_final_rules": {
+    "UP006": 14,
+    "UP035": 6,
+    "RUF059": 4,
+    "EXE001": 3,
+    "UP045": 3,
+    "UP017": 2
+  },
+  "platform_note": "Installed Ruff's EXE001 documentation says it is enforced only on Unix-like systems, not Windows/WSL. No new shebang-bearing files in this expanded scope.",
+  "prior_local_scope_note": "The earlier 31-finding local comparison included two UP017 findings in tests/test_pipeline_source_health.py, outside this assignment's exact expanded scope."
+}

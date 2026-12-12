@@ -1,0 +1,20 @@
+{
+  "provenance": "Operator-supplied single-run measurements; not executed or raw-log verified by Codex",
+  "commit": "3b43bad2ed5f992f54005500ea8b13320297c483",
+  "campaign": "~/chaos-benchmarks/co-perf-001/20261211_210854",
+  "environment": {"os": "Ubuntu VMware VM", "python": "3.12.16", "vcpus": 2, "memory_gib_approximate": 15},
+  "feeds": 40,
+  "distinct_configured_hostnames": 32,
+  "registry_sha256": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "runs": [
+    {"workers": 1, "wall_seconds": 65.26, "ingestion_seconds": 65.026, "peak_rss_kib": 442628, "user_cpu_seconds": 15.12, "system_cpu_seconds": 0.72, "process_cpu_percent": 24, "attempted": 40, "succeeded": 39, "failed": 1, "documents": 1097, "peak_in_flight": 1, "peak_outstanding": null, "reported_swap_activity": 0, "exit_code": 0, "status": "partial", "invalid_feed_fetch_seconds": 0.138},
+    {"workers": 2, "wall_seconds": 30.13, "ingestion_seconds": 29.849, "peak_rss_kib": 458232, "user_cpu_seconds": 15.62, "system_cpu_seconds": 0.63, "process_cpu_percent": 53, "attempted": 40, "succeeded": 39, "failed": 1, "documents": 1098, "peak_in_flight": 2, "peak_outstanding": 4, "reported_swap_activity": 0, "exit_code": 0, "status": "partial", "invalid_feed_fetch_seconds": 0.142},
+    {"workers": 4, "wall_seconds": 28.63, "ingestion_seconds": 28.336, "peak_rss_kib": 472016, "user_cpu_seconds": 15.62, "system_cpu_seconds": 0.63, "process_cpu_percent": 56, "attempted": 40, "succeeded": 39, "failed": 1, "documents": 1097, "peak_in_flight": 4, "peak_outstanding": 8, "reported_swap_activity": 0, "exit_code": 0, "status": "partial", "invalid_feed_fetch_seconds": 0.107},
+    {"workers": 8, "wall_seconds": 24.83, "ingestion_seconds": 24.547, "peak_rss_kib": 482964, "user_cpu_seconds": 15.87, "system_cpu_seconds": 0.77, "process_cpu_percent": 67, "attempted": 40, "succeeded": 39, "failed": 1, "documents": 1099, "peak_in_flight": 8, "peak_outstanding": 16, "reported_swap_activity": 0, "exit_code": 0, "status": "partial", "invalid_feed_fetch_seconds": 0.199}
+  ],
+  "failed_source_id": "this_week_in_startups_video",
+  "failed_feed_url": "http://feeds.feedburner.com/twistvid",
+  "failed_feed_error": "InvalidFeedResponse('Response is not a valid empty RSS or Atom feed')",
+  "structured_log_integrity": "Concatenated events reported in all four runs; exact invalid-line counts unavailable",
+  "repeated_live_validation": "pending"
+}

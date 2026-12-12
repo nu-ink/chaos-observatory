@@ -22,3 +22,9 @@ reports/
 .env
 *.egg-info/
 bandit-report.json
+
+# Reproducible benchmark code is tracked; generated campaigns and builds are not.
+/benchmarks/results/
+/build/
+/dist/
+*.whl

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent Ubuntu acceptance summary (not a raw campaign)",
+  "type": "object",
+  "required": ["schema_version", "evidence_kind", "validated_implementation_commit", "provenance", "environment", "source_registry_sha256", "measured_runs", "warmup_runs", "controlled", "live", "independent_validation", "reported_ruff", "recommendation"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "evidence_kind": {"const": "independent-ubuntu-measured-summary"},
+    "validated_implementation_commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "source_registry_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "measured_runs": {"const": 32},
+    "warmup_runs": {"const": 4},
+    "provenance": {
+      "type": "object",
+      "required": ["source", "raw_campaign_import_pending", "raw_campaign_schema_validation_pending", "repeated_failure_identity_verification_pending", "full_campaign_files_available_locally"],
+      "properties": {
+        "source": {"type": "string"},
+        "raw_campaign_import_pending": {"type": "boolean"},
+        "raw_campaign_schema_validation_pending": {"type": "boolean"},
+        "repeated_failure_identity_verification_pending": {"type": "boolean"},
+        "full_campaign_files_available_locally": {"type": "boolean"}
+      }
+    },
+    "environment": {"type": "object", "required": ["os", "python", "vcpus", "memory_gib_approximate", "seed"]},
+    "controlled": {
+      "type": "object", "required": ["statistics", "integrity", "success_rate_note"],
+      "properties": {
+        "statistics": {"$ref": "#/$defs/statistics"},
+        "integrity": {"type": "object", "required": ["controlled_equivalence", "same_host_overlaps", "cooldown_violations", "invalid_log_records"], "properties": {"controlled_equivalence": {"type": "boolean"}}}
+      }
+    },
+    "live": {
+      "type": "object", "required": ["statistics", "integrity", "failed_feed_identities", "same_failed_source_all_12_runs_verified"],
+      "properties": {
+        "statistics": {"$ref": "#/$defs/statistics"},
+        "failed_feed_identities": {"type": ["array", "null"]},
+        "same_failed_source_all_12_runs_verified": {"type": ["boolean", "null"]},
+        "integrity": {
+          "type": "object", "required": ["controlled_equivalence", "same_host_overlaps", "cooldown_violations", "invalid_log_records", "collection_summary_discrepancies", "worker_capacity_violations", "outstanding_limit_violations", "stopped_prematurely"],
+          "properties": {
+            "controlled_equivalence": {"type": "null"},
+            "same_host_overlaps": {"type": "null"},
+            "cooldown_violations": {"type": "null"},
+            "invalid_log_records": {"type": "integer", "minimum": 0},
+            "collection_summary_discrepancies": {"type": "integer", "minimum": 0},
+            "worker_capacity_violations": {"type": "integer", "minimum": 0},
+            "outstanding_limit_violations": {"type": "integer", "minimum": 0},
+            "stopped_prematurely": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "independent_validation": {"type": "object", "required": ["passed", "failed", "skipped", "warnings", "seconds", "wheel_build", "dependency_integrity", "bandit_findings", "security_scanned_lines"]},
+    "reported_ruff": {"type": "object", "required": ["total", "rules", "provenance_audit"]},
+    "recommendation": {"type": "object", "required": ["preferred_operational_workers", "application_default_workers", "workers_16_measured"]}
+  },
+  "$defs": {
+    "statistics": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/timing"}},
+    "timing": {
+      "type": "object",
+      "required": ["workers", "runs", "min_seconds", "median_seconds", "mean_seconds", "max_seconds", "stdev_seconds", "runtime_reduction_percent", "speedup", "feed_success_rate", "peak_rss_kib_range", "cpu_median_seconds", "documents_per_second"],
+      "properties": {
+        "workers": {"enum": [1, 2, 4, 8]}, "runs": {"type": "integer", "minimum": 1},
+        "min_seconds": {"type": "number", "minimum": 0}, "median_seconds": {"type": "number", "minimum": 0},
+        "mean_seconds": {"type": "number", "minimum": 0}, "max_seconds": {"type": "number", "minimum": 0},
+        "stdev_seconds": {"type": "number", "minimum": 0}, "runtime_reduction_percent": {"type": "number"},
+        "speedup": {"type": "number", "exclusiveMinimum": 0}, "feed_success_rate": {"type": "number", "minimum": 0, "maximum": 1},
+        "peak_rss_kib_range": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+        "cpu_median_seconds": {"type": ["number", "null"]}, "documents_per_second": {"type": ["number", "null"]}
+      }
+    }
+  }
+}

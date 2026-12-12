@@ -15,10 +15,33 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 - [ ] **Audit the existing architecture and technical debt.** Trace stage inputs/outputs, configuration ownership, service entry points, and storage boundaries. Record findings and next decisions in [Architecture](ARCHITECTURE.md) and [Known Issues](KNOWN_ISSUES.md).
 - [x] **CO-E2E-001: Test end-to-end pipeline execution.** The offline fixture checks raw and normalized records, all four deterministic analyzers, and weekly report contents. See [Testing](TESTING.md).
-- [ ] **Establish performance baselines.** Record stage times, throughput and peak memory using a fixed fixture and documented environment; compare like for like.
+- [ ] **Establish performance baselines.** Ingestion controlled/live baselines are established from local evidence and supplied independent Ubuntu summaries under CO-PERF-001. Raw campaign schema validation, per-run failure-identity verification and non-ingestion stage baselines remain open; compare like for like.
 - [ ] **Implement source health monitoring.** Separate fetch failures from valid empty feeds, stale data, parser warnings and recovered sources; verify alerts with offline fixtures. CO-ING-001 stops reports on total outages; CO-ING-002 discloses partial coverage for the current run. Historical coverage, staleness tracking, recovery and alerting remain open.
 - [ ] **Validate normalization and deduplication.** Define stable article identity and timestamp rules, test reruns and duplicate source entries, and verify the effect on analyzer counts. CO-DATA-001 covers same-day exact source/URL replays in normalized output; broader identity and timestamp rules remain open.
 - [x] **Implement database backup and recovery testing (CO-DB-001).** The offline SQLite drill restores to a separate path and verifies committed WAL rows, integrity, foreign keys, counts and a representative query. Automated backup scheduling and a recovery drill for JSONL files and other artifacts are not covered.
+
+## CO-PERF-001 — integration gates
+
+- [x] Remove mutable parser User-Agent state (`5a18d51`).
+- [x] Resolve bounded CLI/YAML worker configuration (`53898e9`), preserving default 1.
+- [x] Isolate typed sequential fetch jobs/results and timing (`755e26c`).
+- [x] Implement hostname eligibility, per-host cooldown and bounded ordered results (`3b43bad`).
+- [x] Validate worker limits, output order, failures, thread ownership, cleanup and pipeline replay with offline tests.
+- [x] Reproduce and fix merged structured-log corruption (`840cfc8`); preserve historical evidence.
+- [x] Implement and test isolated controlled/live campaigns, resource metadata, ordered hashes and statistics (`e2c5ee4`).
+- [x] Execute local controlled measurements: five measured repetitions plus warm-up per 1/2/4/8-worker configuration. See the [performance report](docs/performance/CO-PERF-001.md).
+- [x] Incorporate independent Ubuntu/Python 3.12.16 controlled and repeated live summaries at `4b6948d`: 32 measured runs plus four warm-ups, 214 regression passes, successful packaging/dependencies, zero Bandit findings.
+- [x] Verify the measured operational candidate from supplied evidence: eight workers, 53.591% live median improvement, observed peak RSS 476.5 MiB, consistent 97.5% live success, controlled equivalence/integrity and zero invalid logs in both modes.
+- [x] Complete equivalent-scope Ruff provenance: Unix expanded baseline 33 → final 32, no new findings; retain inherited debt.
+- [x] Validate typed summary evidence under the explicitly allowed raw-unavailable fallback and complete fresh local closure checks.
+- [ ] Validate the archived raw Ubuntu JSON against the full campaign schema and verify unsuccessful-feed identities across all twelve live runs. Do not rerun public campaigns merely for archival closure.
+- [ ] Review deployment settings and integration into main. The application default remains 1; no merge or default change is authorized by the implementation work.
+
+**CO-PERF-001 engineering validation is complete** using the supplied independent
+measured summaries and fresh local checks. Eight workers is preferred operationally;
+one remains the application default/fallback. The raw exports are available.
+Campaign schema validation, the failure-identity audit, production deployment
+approval and final integration approval remain open.
 
 ## P2 — Research validation
 

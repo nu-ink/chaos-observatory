@@ -1,0 +1,1172 @@
+{
+  "schema_version": 1,
+  "mode": "controlled",
+  "seed": 20261211,
+  "start_utc": "2026-12-12T03:40:41+00:00",
+  "end_utc": "2026-12-12T03:42:19+00:00",
+  "environment": {
+    "python": "3.11.1",
+    "os": "Windows",
+    "os_release": "10",
+    "architecture": "AMD64",
+    "logical_processors": 20,
+    "memory_capacity_bytes": 137350049792,
+    "disk_available_bytes": 166640857088,
+    "commit": "e2c5ee4559976e8783f19af3dc09be992073db87",
+    "branch": "feature/co-perf-001-concurrent-ingestion",
+    "dirty": false,
+    "benchmark_code_sha256": "29e7bd29ce981fe5887edaf20382aee4bfba47f20a5baacae3568f1aa1ec4ef4"
+  },
+  "original_registry_sha256": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "original_registry_sha256_end": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "registry_sha256": "cddd0bfb9fbb13e4a2d582f096cf05e91c68746b5b1b309b5196e9f2ffbf073f",
+  "feeds": 16,
+  "distinct_configured_hostnames": 10,
+  "fetch_timeout_seconds": 1,
+  "same_host_cooldown_seconds": 0.02,
+  "statistics": [
+    {
+      "workers": 1,
+      "runs": 5,
+      "min_seconds": 2.7483833999976923,
+      "median_seconds": 2.770668700002716,
+      "mean_seconds": 2.7758822600000714,
+      "max_seconds": 2.810327300001518,
+      "stdev_seconds": 0.025650176402076622,
+      "peak_rss_kib_range": [
+        32940.0,
+        33220.0
+      ],
+      "median_cpu_seconds": 0.34375,
+      "feed_success_rate": 0.75,
+      "median_documents_per_second": 27.06927753575391,
+      "runtime_reduction_percent": 0.0,
+      "speedup": 1.0,
+      "failed_feed_sets": [
+        "[{\"feed_index\": 4, \"feed_sha256\": \"81a3720111b86b00f3e36f8a655b2e88a95ba3d035bb554557e4b1a076f3423b\", \"hostname\": \"127.0.0.1\", \"source_id\": \"shared\"}, {\"feed_index\": 8, \"feed_sha256\": \"111969fb7c869bd9f1430baa1f7f14b20cd15a5ce850022c96a57c76f6f1a4b9\", \"hostname\": \"127.0.0.5\", \"source_id\": \"fixture_08\"}, {\"feed_index\": 9, \"feed_sha256\": \"0bcbe0761f04cf0ef79be6361c4b2446292c83a9947112575982bd4c78259147\", \"hostname\": \"127.0.0.6\", \"source_id\": \"fixture_09\"}, {\"feed_index\": 10, \"feed_sha256\": \"3f8a26f0859cce4ff0b827dc72623de1df470e9a7ec848df1749d69ec56a6018\", \"hostname\": \"127.0.0.7\", \"source_id\": \"fixture_10\"}]"
+      ],
+      "invalid_log_records": 0
+    },
+    {
+      "workers": 2,
+      "runs": 5,
+      "min_seconds": 1.9091286000002583,
+      "median_seconds": 1.9352835999998206,
+      "mean_seconds": 1.9383928999995987,
+      "max_seconds": 1.985760499999742,
+      "stdev_seconds": 0.03031701196987396,
+      "peak_rss_kib_range": [
+        33128.0,
+        33476.0
+      ],
+      "median_cpu_seconds": 0.34375,
+      "feed_success_rate": 0.75,
+      "median_documents_per_second": 38.75401000659901,
+      "runtime_reduction_percent": 30.151028161615876,
+      "speedup": 1.431660300331679,
+      "failed_feed_sets": [
+        "[{\"feed_index\": 4, \"feed_sha256\": \"81a3720111b86b00f3e36f8a655b2e88a95ba3d035bb554557e4b1a076f3423b\", \"hostname\": \"127.0.0.1\", \"source_id\": \"shared\"}, {\"feed_index\": 8, \"feed_sha256\": \"111969fb7c869bd9f1430baa1f7f14b20cd15a5ce850022c96a57c76f6f1a4b9\", \"hostname\": \"127.0.0.5\", \"source_id\": \"fixture_08\"}, {\"feed_index\": 9, \"feed_sha256\": \"0bcbe0761f04cf0ef79be6361c4b2446292c83a9947112575982bd4c78259147\", \"hostname\": \"127.0.0.6\", \"source_id\": \"fixture_09\"}, {\"feed_index\": 10, \"feed_sha256\": \"3f8a26f0859cce4ff0b827dc72623de1df470e9a7ec848df1749d69ec56a6018\", \"hostname\": \"127.0.0.7\", \"source_id\": \"fixture_10\"}]"
+      ],
+      "invalid_log_records": 0
+    },
+    {
+      "workers": 4,
+      "runs": 5,
+      "min_seconds": 1.5515234000013152,
+      "median_seconds": 1.5572477000023355,
+      "mean_seconds": 1.5582470400011517,
+      "max_seconds": 1.5691404999997758,
+      "stdev_seconds": 0.0065503107372013175,
+      "peak_rss_kib_range": [
+        33364.0,
+        33508.0
+      ],
+      "median_cpu_seconds": 0.359375,
+      "feed_success_rate": 0.75,
+      "median_documents_per_second": 48.16189486097011,
+      "runtime_reduction_percent": 43.79523975562979,
+      "speedup": 1.779208728321487,
+      "failed_feed_sets": [
+        "[{\"feed_index\": 4, \"feed_sha256\": \"81a3720111b86b00f3e36f8a655b2e88a95ba3d035bb554557e4b1a076f3423b\", \"hostname\": \"127.0.0.1\", \"source_id\": \"shared\"}, {\"feed_index\": 8, \"feed_sha256\": \"111969fb7c869bd9f1430baa1f7f14b20cd15a5ce850022c96a57c76f6f1a4b9\", \"hostname\": \"127.0.0.5\", \"source_id\": \"fixture_08\"}, {\"feed_index\": 9, \"feed_sha256\": \"0bcbe0761f04cf0ef79be6361c4b2446292c83a9947112575982bd4c78259147\", \"hostname\": \"127.0.0.6\", \"source_id\": \"fixture_09\"}, {\"feed_index\": 10, \"feed_sha256\": \"3f8a26f0859cce4ff0b827dc72623de1df470e9a7ec848df1749d69ec56a6018\", \"hostname\": \"127.0.0.7\", \"source_id\": \"fixture_10\"}]"
+      ],
+      "invalid_log_records": 0
+    },
+    {
+      "workers": 8,
+      "runs": 5,
+      "min_seconds": 1.3888912000002165,
+      "median_seconds": 1.390798000000359,
+      "mean_seconds": 1.396598520000407,
+      "max_seconds": 1.4147748999967007,
+      "stdev_seconds": 0.010705998572357356,
+      "peak_rss_kib_range": [
+        33636.0,
+        33936.0
+      ],
+      "median_cpu_seconds": 0.359375,
+      "feed_success_rate": 0.75,
+      "median_documents_per_second": 53.92587564835486,
+      "runtime_reduction_percent": 49.802803922425085,
+      "speedup": 1.9921431437218062,
+      "failed_feed_sets": [
+        "[{\"feed_index\": 4, \"feed_sha256\": \"81a3720111b86b00f3e36f8a655b2e88a95ba3d035bb554557e4b1a076f3423b\", \"hostname\": \"127.0.0.1\", \"source_id\": \"shared\"}, {\"feed_index\": 8, \"feed_sha256\": \"111969fb7c869bd9f1430baa1f7f14b20cd15a5ce850022c96a57c76f6f1a4b9\", \"hostname\": \"127.0.0.5\", \"source_id\": \"fixture_08\"}, {\"feed_index\": 9, \"feed_sha256\": \"0bcbe0761f04cf0ef79be6361c4b2446292c83a9947112575982bd4c78259147\", \"hostname\": \"127.0.0.6\", \"source_id\": \"fixture_09\"}, {\"feed_index\": 10, \"feed_sha256\": \"3f8a26f0859cce4ff0b827dc72623de1df470e9a7ec848df1749d69ec56a6018\", \"hostname\": \"127.0.0.7\", \"source_id\": \"fixture_10\"}]"
+      ],
+      "invalid_log_records": 0
+    }
+  ],
+  "integrity": {
+    "controlled_equivalence": true,
+    "mismatches": [],
+    "invalid_log_records": 0,
+    "worker_capacity_violations": 0,
+    "outstanding_limit_violations": 0,
+    "same_host_overlaps": 0,
+    "cooldown_violations": 5,
+    "expected_summary_discrepancies": 0
+  },
+  "stop_reason": null,
+  "acceptance_campaign": false,
+  "original_campaign": "controlled-standard-20261211",
+  "original_campaign_sha256": "8547f12d937f986d0f08b72c1d0d3268f1926cf1394bdbc8d69e1608f2420e80",
+  "runs": [
+    {
+      "workers": 8,
+      "round": 1,
+      "warmup": true,
+      "wall_seconds": 1.4110308999988774,
+      "ingestion_seconds": 1.032,
+      "user_cpu_seconds": 0.171875,
+      "system_cpu_seconds": 0.15625,
+      "peak_rss_kib": 33792.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.15262762853717,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 1,
+      "warmup": true,
+      "wall_seconds": 2.776921399999992,
+      "ingestion_seconds": 2.375,
+      "user_cpu_seconds": 0.171875,
+      "system_cpu_seconds": 0.1875,
+      "peak_rss_kib": 33172.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 27.008326559044924,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 1,
+      "warmup": true,
+      "wall_seconds": 1.9867841000013868,
+      "ingestion_seconds": 1.578,
+      "user_cpu_seconds": 0.203125,
+      "system_cpu_seconds": 0.171875,
+      "peak_rss_kib": 33124.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 37.749446454673986,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 1,
+      "warmup": true,
+      "wall_seconds": 1.584786499999609,
+      "ingestion_seconds": 1.187,
+      "user_cpu_seconds": 0.203125,
+      "system_cpu_seconds": 0.1875,
+      "peak_rss_kib": 33264.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 47.324986678027926,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 8,
+      "round": 1,
+      "warmup": false,
+      "wall_seconds": 1.397738900002878,
+      "ingestion_seconds": 1.016,
+      "user_cpu_seconds": 0.203125,
+      "system_cpu_seconds": 0.140625,
+      "peak_rss_kib": 33684.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.65809021974388,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 1,
+      "warmup": false,
+      "wall_seconds": 2.756844599996839,
+      "ingestion_seconds": 2.375,
+      "user_cpu_seconds": 0.1875,
+      "system_cpu_seconds": 0.15625,
+      "peak_rss_kib": 33180.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 27.205015473155793,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 1,
+      "warmup": false,
+      "wall_seconds": 1.9352835999998206,
+      "ingestion_seconds": 1.562,
+      "user_cpu_seconds": 0.203125,
+      "system_cpu_seconds": 0.140625,
+      "peak_rss_kib": 33408.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 38.75401000659901,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 1,
+      "warmup": false,
+      "wall_seconds": 1.5557326000016474,
+      "ingestion_seconds": 1.188,
+      "user_cpu_seconds": 0.25,
+      "system_cpu_seconds": 0.109375,
+      "peak_rss_kib": 33388.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 48.208798864226786,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 2,
+      "warmup": false,
+      "wall_seconds": 2.7483833999976923,
+      "ingestion_seconds": 2.375,
+      "user_cpu_seconds": 0.265625,
+      "system_cpu_seconds": 0.109375,
+      "peak_rss_kib": 33220.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 27.288769099705295,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 2,
+      "warmup": false,
+      "wall_seconds": 1.9158241000004637,
+      "ingestion_seconds": 1.547,
+      "user_cpu_seconds": 0.140625,
+      "system_cpu_seconds": 0.1875,
+      "peak_rss_kib": 33468.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 39.14764408693984,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 2,
+      "warmup": false,
+      "wall_seconds": 1.5575910000006843,
+      "ingestion_seconds": 1.172,
+      "user_cpu_seconds": 0.1875,
+      "system_cpu_seconds": 0.15625,
+      "peak_rss_kib": 33412.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 48.15127976469243,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 8,
+      "round": 2,
+      "warmup": false,
+      "wall_seconds": 1.390798000000359,
+      "ingestion_seconds": 1.031,
+      "user_cpu_seconds": 0.234375,
+      "system_cpu_seconds": 0.125,
+      "peak_rss_kib": 33636.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.92587564835486,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 3,
+      "warmup": false,
+      "wall_seconds": 1.9459676999977091,
+      "ingestion_seconds": 1.563,
+      "user_cpu_seconds": 0.21875,
+      "system_cpu_seconds": 0.203125,
+      "peak_rss_kib": 33128.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 38.54123580781341,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 3,
+      "warmup": false,
+      "wall_seconds": 1.5691404999997758,
+      "ingestion_seconds": 1.203,
+      "user_cpu_seconds": 0.28125,
+      "system_cpu_seconds": 0.15625,
+      "peak_rss_kib": 33424.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 47.79686713841795,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 8,
+      "round": 3,
+      "warmup": false,
+      "wall_seconds": 1.3888912000002165,
+      "ingestion_seconds": 1.031,
+      "user_cpu_seconds": 0.171875,
+      "system_cpu_seconds": 0.28125,
+      "peak_rss_kib": 33780.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.999910144141104,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 3,
+      "warmup": false,
+      "wall_seconds": 2.793187300001591,
+      "ingestion_seconds": 2.422,
+      "user_cpu_seconds": 0.234375,
+      "system_cpu_seconds": 0.15625,
+      "peak_rss_kib": 33112.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 26.85104575692338,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 1,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 4,
+      "warmup": false,
+      "wall_seconds": 1.5572477000023355,
+      "ingestion_seconds": 1.187,
+      "user_cpu_seconds": 0.140625,
+      "system_cpu_seconds": 0.203125,
+      "peak_rss_kib": 33508.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 48.16189486097011,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 8,
+      "round": 4,
+      "warmup": false,
+      "wall_seconds": 1.4147748999967007,
+      "ingestion_seconds": 1.031,
+      "user_cpu_seconds": 0.171875,
+      "system_cpu_seconds": 0.203125,
+      "peak_rss_kib": 33888.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.0119667801393,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 4,
+      "warmup": false,
+      "wall_seconds": 2.810327300001518,
+      "ingestion_seconds": 2.407,
+      "user_cpu_seconds": 0.125,
+      "system_cpu_seconds": 0.21875,
+      "peak_rss_kib": 32940.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 26.68728300791139,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 2,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 4,
+      "warmup": false,
+      "wall_seconds": 1.985760499999742,
+      "ingestion_seconds": 1.609,
+      "user_cpu_seconds": 0.15625,
+      "system_cpu_seconds": 0.1875,
+      "peak_rss_kib": 33476.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 37.76890516253584,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 8,
+      "round": 5,
+      "warmup": false,
+      "wall_seconds": 1.390789600001881,
+      "ingestion_seconds": 1.016,
+      "user_cpu_seconds": 0.15625,
+      "system_cpu_seconds": 0.203125,
+      "peak_rss_kib": 33936.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 53.92620134627018,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 8,
+      "peak_outstanding": 12,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 1,
+      "round": 5,
+      "warmup": false,
+      "wall_seconds": 2.770668700002716,
+      "ingestion_seconds": 2.391,
+      "user_cpu_seconds": 0.1875,
+      "system_cpu_seconds": 0.140625,
+      "peak_rss_kib": 33116.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 27.06927753575391,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 1,
+      "peak_outstanding": null,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 2,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 2,
+      "round": 5,
+      "warmup": false,
+      "wall_seconds": 1.9091286000002583,
+      "ingestion_seconds": 1.531,
+      "user_cpu_seconds": 0.203125,
+      "system_cpu_seconds": 0.140625,
+      "peak_rss_kib": 33280.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 39.28493868877657,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 2,
+      "peak_outstanding": 4,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    },
+    {
+      "workers": 4,
+      "round": 5,
+      "warmup": false,
+      "wall_seconds": 1.5515234000013152,
+      "ingestion_seconds": 1.187,
+      "user_cpu_seconds": 0.171875,
+      "system_cpu_seconds": 0.1875,
+      "peak_rss_kib": 33364.0,
+      "swap_count": null,
+      "resource_method": "Windows GetProcessTimes / PeakWorkingSetSize",
+      "documents_per_second": 48.33958675707787,
+      "valid_empty_feeds": 1,
+      "parse_warnings": 1,
+      "peak_in_flight": 4,
+      "peak_outstanding": 8,
+      "invalid_log_records": 0,
+      "raw_canonical": {
+        "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+      },
+      "normalized_canonical": {
+        "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+      },
+      "http_audit": {
+        "same_host_overlaps": 0,
+        "cooldown_violations": 0,
+        "independent_host_overlap_observed": true,
+        "request_count": 16,
+        "clock_tolerance_seconds": 0.002
+      },
+      "expected_summary_matches": true,
+      "collection": {
+        "status": "partial",
+        "attempted": 16,
+        "succeeded": 12,
+        "failed": 4,
+        "total_written": 75
+      }
+    }
+  ],
+  "canonical_reference": {
+    "raw_canonical": {
+      "files": [
+        {
+          "source_file": "fixture_05.jsonl",
+          "rows": 5,
+          "sha256": "cbed7e8215704448a2834ee8ef6ceffeeb5a912bc760f62a5e9040620769f561"
+        },
+        {
+          "source_file": "fixture_06.jsonl",
+          "rows": 5,
+          "sha256": "56f8cd7704205ba324958def5b37f4b4835f49c8832d289fbe0f6c3b645eb1d3"
+        },
+        {
+          "source_file": "fixture_07.jsonl",
+          "rows": 5,
+          "sha256": "a2734cb537f39e51d5c9614579529b3f7cd01543cc9c4e428204e0141c19d5a5"
+        },
+        {
+          "source_file": "fixture_11.jsonl",
+          "rows": 3,
+          "sha256": "7c912e11177d169693b5e0b39e57dbeda9841fb7218978806c39693366843035"
+        },
+        {
+          "source_file": "fixture_12.jsonl",
+          "rows": 3,
+          "sha256": "45c2c36d3ee7f72e19da7236327bd78cef93934679e340048dffb594f886aad9"
+        },
+        {
+          "source_file": "fixture_13.jsonl",
+          "rows": 20,
+          "sha256": "9b39c063d7beeec8682e843278adb4ace88b313be3f468e2e8bc4ed9ba7d0733"
+        },
+        {
+          "source_file": "fixture_14.jsonl",
+          "rows": 2,
+          "sha256": "cf944b37f477ed65de2a9e65980b5872308708e71492efadd0acc86440138b71"
+        },
+        {
+          "source_file": "fixture_15.jsonl",
+          "rows": 1,
+          "sha256": "20abe9f558c14fa98cf48b78d8e645dee832250fdff4480bcc7432b279f64141"
+        },
+        {
+          "source_file": "shared.jsonl",
+          "rows": 31,
+          "sha256": "e4efaa03d692321191bd87c13fa9e9baf612e3891376ac6d6bba943c998012e7"
+        }
+      ],
+      "sha256": "48c03ec9fa19cb858a28430c738782e836a86600c7ab95c500bec5544654f2a3"
+    },
+    "normalized_canonical": {
+      "files": [
+        {
+          "source_file": "fixture_05.jsonl",
+          "rows": 5,
+          "sha256": "ec0a1957e1993cba6311fa91f17a922ed041fc4d1356d92e492f0396084ffa0a"
+        },
+        {
+          "source_file": "fixture_06.jsonl",
+          "rows": 5,
+          "sha256": "7769f5f8a77d4cb550dd4f1d1ff503209b6cda59a72704f02e078ace8156d631"
+        },
+        {
+          "source_file": "fixture_07.jsonl",
+          "rows": 5,
+          "sha256": "de34b3e481184db77d8a26f9041dbc1ed7acadd1f46824e18b8e61f3cdb1ef0b"
+        },
+        {
+          "source_file": "fixture_11.jsonl",
+          "rows": 3,
+          "sha256": "79d86d75a69eef66a18c971b0181353e1a7a6d15ccb4fa4c0f170976c48b57cc"
+        },
+        {
+          "source_file": "fixture_12.jsonl",
+          "rows": 3,
+          "sha256": "19e7c3b6b2e31aa69e451b43f31af318496b78786a703304ee10cebc09504104"
+        },
+        {
+          "source_file": "fixture_13.jsonl",
+          "rows": 20,
+          "sha256": "2946046453d4cdcc65f53eda74215df4f80d44d5f64f0d3f77757cddf3ad5139"
+        },
+        {
+          "source_file": "fixture_14.jsonl",
+          "rows": 2,
+          "sha256": "11cdb48fedd0e9d2244f22b671a15c59572ceabe451034e9c49e4b9b48e83e01"
+        },
+        {
+          "source_file": "fixture_15.jsonl",
+          "rows": 1,
+          "sha256": "2b18895b7f02a58a33de3c83c098812a86db316bc9518c41dfd0324fcc7c4359"
+        },
+        {
+          "source_file": "shared.jsonl",
+          "rows": 31,
+          "sha256": "e85df033fccb8bf3ddd2039b9f36ce15a7192c0044bd3fe446ba9df32ace374b"
+        }
+      ],
+      "sha256": "27af53bf61c0aac87136d308914f1dcb7a07d0b7739350f735b9de45db925fbd"
+    }
+  },
+  "harness_exit_code": 1
+}
