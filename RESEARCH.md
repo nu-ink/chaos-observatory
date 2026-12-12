@@ -74,7 +74,8 @@ workers: 65.26/30.13/28.63/24.83 seconds, with 39/40 successful feeds in each ru
 The 8-worker comparison is 2.63× faster with about 39.4 MiB more peak memory than
 sequential execution. Counts varied from 1097 to 1099 documents and merged logs were
 malformed; the unhealthy video feed also failed sequentially. These are preliminary
-single observations. Repeated live trials after the logging fix are **pending**.
+single observations. The final repeated Ubuntu results are now supplied separately
+below; the initial observations are retained as history, not pooled into that study.
 
 Historical development-tool timings in the README concern changed Bandit scope,
 not RSS throughput. Do not use them as an ingestion baseline. Local synthetic and VM
@@ -83,9 +84,44 @@ not be pooled. Other threats include content churn, caches, TLS/DNS, background 
 clock resolution, provider policy and small samples. No reliable tail-latency claim
 is made. CPU/memory methods and unsupported swap counters are explicitly identified.
 
-Four workers is a provisional deployment-trial candidate, with 2 as a conservative
-option and 8 a higher-throughput candidate. The default stays 1. Repeated reference-VM
-measurements and publisher review must precede a deployment/default decision. Future
+### Independent Ubuntu engineering acceptance
+
+The operator supplied measured summaries for `4b6948d`, Ubuntu VMware/Python 3.12.16,
+2 vCPUs and approximately 15 GiB RAM. Seed 20261211; 20 controlled measured trials
+(five per configuration), four controlled warm-ups, and 12 live measured trials
+(three per configuration). No new external campaign was run during closure.
+
+| Workers | Controlled median s | Live median s | Live sample SD s | Live reduction | Live speedup | Peak live RSS KiB range |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.549 | 53.685 | 2.318 | 0% | 1.000× | 443140–443352 |
+| 2 | 1.759 | 28.643 | 1.456 | 46.647% | 1.874× | 458476–462228 |
+| 4 | 1.384 | 27.671 | 2.863 | 48.457% | 1.940× | 470108–497912 |
+| 8 | 1.231 | 24.915 | 0.669 | 53.591% | 2.155× | 480644–487964 |
+
+Controlled equivalence is reported true, with zero controlled host/cooldown, capacity,
+buffer, summary and log violations. Its 75% success rate deliberately exercises
+failure scenarios; it is not a production reliability decline. Live success is 97.5%
+in every configuration. Live malformed records, summary/capacity/buffer violations
+are reported zero, with no early stop. Live overlap/cooldown were unmeasured and
+controlled-equivalence is inapplicable; those metrics remain null. The raw exports
+are absent, so per-run unsuccessful-source identities are not independently verified
+here and must not be inferred from equal aggregate rates.
+
+Eight workers is the **preferred measured operational configuration**, superseding
+the earlier Windows-only four-worker trial guidance. It has the fastest medians in
+both modes, the lowest observed live SD, equal observed live success, controlled
+integrity and an eight-worker RSS maximum of 476.5 MiB below the 750 MiB target.
+Median live CPU is 16.320 seconds versus 15.740 sequentially; this is primarily a
+wall-time benefit, not a demonstrated CPU algorithm improvement. Three live samples
+cannot establish tail latency or universal optimality, and 16 workers was not tested.
+Windows, initial single-run Ubuntu and final repeated Ubuntu measurements remain
+separate populations. Values preserve the supplied summary precision.
+
+The [typed evidence](docs/performance/evidence/ubuntu-acceptance-summary.json) passes
+its summary-specific Draft 2020-12 schema. Full raw campaign/schema and repeated
+failure-identity audit remain pending under the permitted summary fallback. Engineering
+validation is complete; production deployment/integration approval stays separate.
+Default remains one. Publisher review is still required for operational changes. Future
 work may investigate streaming response-size limits, timing distribution by publisher,
 historical source-health tracking and cross-process throttling, each with separate
 authorization and evidence. See the [report](docs/performance/CO-PERF-001.md).

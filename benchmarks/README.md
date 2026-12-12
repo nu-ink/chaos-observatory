@@ -36,6 +36,13 @@ not the fixture server or benchmark parent.
 
 ## Operator-initiated live campaign
 
+The final independent campaign at `4b6948d` is now supplied as measured summaries:
+20 controlled measured runs + four warm-ups and 12 live measured runs. See the
+[typed evidence](../docs/performance/evidence/ubuntu-acceptance-summary.json).
+Raw exports and repeated failure identities still await import; do not rerun public
+requests merely to populate those files. Commands below are retained for future
+operator-authorized campaigns, not an outstanding engineering benchmark requirement.
+
 Review publisher policies before invoking this command. Sixty seconds between runs
 matches the initial campaign; it does not prove compliance with every publisher's
 rate limits. No repeated live campaign runs in CI.
@@ -110,3 +117,22 @@ python -m benchmarks.analyze_ingestion_benchmark /path/to/campaign
 
 Run automated contracts with `python -m pytest tests/test_benchmarks.py -q`. Inspect
 the campaign stop reason and integrity fields as well as the command exit status.
+
+## Preferred operational configuration after approval
+
+Eight workers is preferred from the supplied repeated Ubuntu evidence: fastest
+controlled/live medians, lowest observed live sample SD, controlled equivalence,
+zero controlled host/capacity violations, 97.5% live success, and peak RSS below
+750 MiB. The application/registry default remains one. Three live runs and no
+16-worker measurements limit the recommendation's scope.
+
+```bash
+python -m ingest.rss_collector --sources ingest/sources.yaml --workers 8 --sleep 0.5
+```
+
+Use that collector argument list in an approved operator-managed service/job. A
+complete external deployment registry may instead set `defaults.workers: 8` and be
+selected with `--sources /etc/chaos-observatory/sources.yaml`; this assignment does
+not create or modify it. `run_pipeline.py` does not accept `--workers` and fixes its
+registry path, so full-pipeline deployment wiring remains a separate approval.
+The validated repository registry stays unchanged for reproducible comparisons.

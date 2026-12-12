@@ -18,7 +18,7 @@ The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-00
 | --- | --- | --- |
 | RSS/Atom collection and normalization | Implemented and tested | `ingest/`; mocked XML/HTTP fixtures verify metadata and normalized records. Raw collection is append-only. |
 | Host-aware concurrent retrieval | Implemented and tested | Opt-in 2–16-worker retrieval, same-host serialization/cooldown, bounded ordered results and main-thread writes. Default remains sequential with one worker. |
-| Ingestion benchmarking and JSONL event integrity | Implemented and tested | Local HTTP workloads, subprocess merged-stream regressions, ordered raw/normalized hashes and resource metrics. Repeated reference-VM live validation remains pending. |
+| Ingestion benchmarking and JSONL event integrity | Implemented and validated | Local HTTP/subprocess tests plus supplied independent Ubuntu controlled/live results at `4b6948d`. Zero invalid structured logs in both benchmark modes; raw export import remains pending. |
 | Frequency drift, topic convergence, silence and tone shift | Implemented and tested | Four `analyze/` CLIs and deterministic end-to-end assertions. TF-IDF convergence and explicit tone lexicons. |
 | Weekly Markdown reports | Implemented and tested | Reporter independently calculates results from normalized JSONL. |
 | Total-outage publication stop and partial-run disclosure | Implemented and tested | Offline tests verify output preservation and failed versus valid empty feeds. |
@@ -30,7 +30,7 @@ The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-00
 | PELT change points, embeddings, FAISS and semantic linking | Experimental | Executable `ml/` workflows, thresholds and review exports; not automatic pipeline stages. |
 | Embedding/HDBSCAN clustering and tone monitoring | Experimental | SQLite topic workflow and CSV/JSON lexicon tone workflow; tone is not a trained classifier. |
 | Evaluation helpers | Implemented and tested | Precision@k, recall@k, duplicate false-positive rate and threshold tests; no held-out quality claim. |
-| Real-world analytical accuracy, GPU execution and deployment performance | Requires validation | Controlled ingestion correctness/performance tests do not establish model accuracy or production throughput. |
+| Real-world analytical accuracy, GPU execution and production deployment qualification | Requires validation/approval | Ingestion engineering benchmarks are accepted within their measured scope; model/GPU validation and production deployment approval remain separate. |
 | Integrated training, registry, API and platform deployment | Planned | Custom PyTorch models, MLflow, FastAPI, Docker and Kubernetes/Helm remain roadmap items. |
 
 ## Current architecture
@@ -166,7 +166,7 @@ python ingest/rss_collector.py --sources ingest/sources.yaml --outdir data/raw
 Opt in to concurrent retrieval, or force the sequential troubleshooting path:
 
 ```bash
-python -m ingest.rss_collector --workers 4 --sleep 0.5
+python -m ingest.rss_collector --workers 8 --sleep 0.5
 python -m ingest.rss_collector --workers 1 --sleep 0.5
 ```
 
@@ -226,7 +226,7 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 
 ### Configuration and deployment
 
-- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Operator-supplied initial VM measurements reported 39/40 successes; CO-SRC-001 documents the invalid video feed. Repeated live availability measurements remain pending. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
+- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Initial and repeated VM summaries report 97.5% success. CO-SRC-001 identifies the initial invalid video feed; repeated per-run failure identities await raw export review. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
 - [chaos.yaml](config/chaos.yaml) contains paths, thresholds, retention and semantic settings, but is not a universal override. Runner arguments are fixed; scheduling settings are documentation-only.
 - DB defaults differ: helper `data/chaos_observatory.sqlite3`, importer `storage/chaos.db`, semantic configuration `data/chaos_observatory.db`. Schemas are not interchangeable without review. Importer defines `region` but omits it in INSERT; validate fidelity before using its output.
 - [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
@@ -250,7 +250,7 @@ chaos-observatory/
 │   ├── analyze_ingestion_benchmark.py
 │   ├── fixtures.py                    # Local HTTP fixture workloads
 │   └── README.md
-├── docs/performance/CO-PERF-001.md    # Evidence and pending deployment gates
+├── docs/performance/CO-PERF-001.md    # Engineering acceptance and deployment gates
 ├── chaos_observatory/health/          # Separate operational checks
 │   ├── run_healthcheck.py
 │   ├── check_config.py
@@ -409,7 +409,7 @@ Tests, review and narrow exceptions provide defense in depth. No vulnerability-f
 
 Use the [benchmark guide](benchmarks/README.md) for reproducible controlled and
 operator-initiated live campaigns. The [engineering report](docs/performance/CO-PERF-001.md)
-contains repeated local controlled results, complete acceptance status, and exact VM
+contains Windows and independent Ubuntu results, complete acceptance status, and exact operational
 commands. Raw generated campaigns are ignored by Git; curated evidence is retained
 under `docs/performance/evidence/`.
 
@@ -424,8 +424,31 @@ hashes matched, and all log, hostname/cooldown and capacity checks passed.
 | 4 | 1.566 | 42.7% |
 | 8 | 1.391 | 49.1% |
 
-This synthetic 16-feed workload is distinct from the following 40-feed live workload.
-Four workers is a provisional deployment-trial recommendation, not a default change.
+This synthetic 16-feed workload is distinct from the 40-feed live workload. The
+earlier Windows-only four-worker trial recommendation is superseded by the final
+independent Ubuntu evidence at `4b6948d`:
+
+| Workers | Controlled median s (n=5) | Live median s (n=3) | Live SD s | Live reduction |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.549 | 53.685 | 2.318 | 0% |
+| 2 | 1.759 | 28.643 | 1.456 | 46.647% |
+| 4 | 1.384 | 27.671 | 2.863 | 48.457% |
+| 8 | 1.231 | 24.915 | 0.669 | 53.591% |
+
+**Eight workers is preferred operationally**: fastest medians, lowest observed live
+sample SD, controlled equivalence, zero controlled host/capacity violations, 97.5%
+live feed success, and observed eight-worker peak RSS below 750 MiB (476.5 MiB max).
+The 75% controlled success rate is the fixture's deliberate failure mix. Live host
+overlap/cooldown were not measured and are not reported as zero. Three live samples
+and no 16-worker trials limit extrapolation. The application default remains one.
+
+The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and
+rendered summaries preserve operator-supplied statistics. Raw VM JSON exports and
+twelve-run failure-identity verification remain pending; no claim is made that all
+twelve failures came from the initially unhealthy source. Independent Ubuntu
+wheel-inclusive regression: 214 passed, zero skipped, one known UTC warning; Bandit:
+zero findings over 1,658 source lines. Engineering validation is complete under the
+allowed summary-evidence fallback. Deployment and integration still need approval.
 
 The operator supplied these **single-run** Ubuntu VM observations at `3b43bad`:
 
@@ -439,8 +462,9 @@ The operator supplied these **single-run** Ubuntu VM observations at `3b43bad`:
 Eight workers were 2.63× faster in that single live comparison, with approximately
 39.4 MiB more peak memory. Unfrozen live inputs and malformed merged logs limit interpretation;
 these observations are not statistically validated results or proof of data equality.
-The unhealthy video source failed even with one worker. Application default remains 1;
-any deployment recommendation is provisional until repeated independent VM validation.
+The unhealthy video source failed even with one worker in that initial campaign.
+Those single observations are retained as history and are not pooled with the final
+repeated campaign or used to infer its per-run failure identities.
 
 ### Historical development-tool measurements
 

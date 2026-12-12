@@ -4,6 +4,9 @@ Record completed changes only. Entries use UTC dates, newest first. Link to a co
 
 ## 2026-12-12
 
+- CO-PERF-001 engineering acceptance: incorporate operator-supplied Ubuntu/Python 3.12.16 evidence for `4b6948d` (32 measured runs, four warm-ups; controlled/live medians at eight workers 1.231/24.915 seconds; zero invalid structured records in both modes). Prefer eight workers operationally while retaining default one. Independent wheel-inclusive regression: 214 passed, one existing UTC warning; security: zero findings over 1,658 lines. Raw campaign import and twelve-run failure identities remain explicit follow-ups; deployment and integration require separate approval.
+- Closure Ruff provenance compares identical scopes against pre-project `e52820d`: expanded Unix baseline 33 → final 32 (29 emitted on Windows plus three inherited Unix-only EXE001 conditions). No newly introduced findings or quality remediation. Updated all project guides and typed summary evidence; historical measurements and registry are preserved.
+
 CO-PERF-001 feature-branch work performed December 11 in America/Chicago; commit and artifact dates below use UTC.
 
 - `5a18d51` removed mutable feedparser User-Agent state; `de3c703`/`53898e9` added strict CLI/YAML worker resolution with default 1 and configured/effective mode logging.
@@ -11,7 +14,7 @@ CO-PERF-001 feature-branch work performed December 11 in America/Chicago; commit
 - `840cfc8` fixed CO-OBS-002 with complete flushed JSONL event emission and merged-pipe subprocess regressions; `b42e99f` verifies collection-thread event ownership. Raw data and historical benchmark logs are preserved.
 - `e2c5ee4` added controlled/live benchmark tooling, loopback workloads, rotated repetitions, resource metadata, ordered SHA-256 equivalence and packaging coverage. The first standard audit failed on five coarse-clock observations and is retained as failed evidence.
 - `3d06b06` moved scheduler/audit deadlines to a high-resolution monotonic clock and distinguished abandoned timeout handlers from client concurrency. A fresh controlled campaign passed: five measured repetitions per 1/2/4/8 workers, zero integrity violations, medians 2.732/1.914/1.566/1.391 seconds.
-- Updated architecture, testing, research, source-health issues and performance documentation. Final local Python 3.11.1 validation: 214 tests passed with the built wheel, plus ten consecutive 147-test ingestion runs. Independent final Python 3.12/repeated live VM validation remains pending. No merge or default-worker change.
+- Updated architecture, testing, research, source-health issues and performance documentation. Initial final local Python 3.11.1 validation: 214 tests passed with the built wheel, plus ten consecutive 147-test ingestion runs. Independent final Python 3.12/repeated live VM evidence was pending at that stage; it is incorporated in the closure entry above. No merge or default-worker change.
 
 ## 2026-12-11
 

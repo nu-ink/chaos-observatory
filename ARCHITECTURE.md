@@ -145,4 +145,13 @@ normalization, persistence and throttling; scheduling delay includes capacity,
 cooldown and consumer backpressure before submission. Total ingestion duration includes
 collection processing. [Benchmark tools](benchmarks/README.md) measure subprocess wall
 time/resources separately and compare complete ordered raw and normalized records.
-See the [performance report](docs/performance/CO-PERF-001.md) for measured scope and pending VM gates.
+The implementation is unchanged during engineering closure. The supplied independent
+Ubuntu evidence at `4b6948d` covers 20 measured controlled runs, four controlled
+warm-ups and 12 measured live runs. Controlled equivalence and hostname/capacity
+audits pass; invalid structured logs are zero in both modes. Live hostname/cooldown
+audits were not measured. Eight workers is the preferred operational setting based
+on observed performance/resource results; the application/registry default remains
+one. Raw campaign import and per-run failure identity review are still pending.
+See the [performance report](docs/performance/CO-PERF-001.md) for acceptance provenance
+and operational instructions. Deployment approval and full-pipeline configuration
+wiring remain separate; no architecture or application feature is added by closure.

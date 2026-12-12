@@ -1,9 +1,11 @@
 # CO-PERF-001 — Ingestion performance and integration report
 
 Local work date: **December 11, 2026, America/Chicago**. Machine artifacts and commit
-timestamps use UTC (December 12). Status: implementation/local validation complete;
-independent final Ubuntu/Python 3.12 and repeated live validation pending. Default
-workers remain **1**. This feature branch has not been merged into main.
+timestamps use UTC (December 12). Status: **engineering validation complete** using
+the supplied independent Ubuntu measurements and fresh local closure checks. Raw VM
+campaign import and the repeated failure-identity audit remain pending under the
+closure assignment's permitted summary-evidence fallback. Production deployment and
+integration approval remain separate. Default workers remain **1**; main is unmerged.
 
 ## 1. Executive summary
 
@@ -11,16 +13,28 @@ Host-aware retrieval is implemented, deterministic and bounded under the recorde
 tests. CO-OBS-002 was reproduced in real subprocess pipes and fixed. The reproducible
 benchmark harness measures controlled or explicitly authorized live campaigns without
 writing operational data. A fresh controlled campaign at `3d06b06` passed all integrity
-gates with five measured repetitions per 1/2/4/8 workers. Four workers reduced local
-median wall time by **42.682%**, with identical ordered records. This supports a
-**provisional four-worker deployment trial**, subject to reference-VM validation,
-not an automatic deployment or default change.
+gates with five measured repetitions per 1/2/4/8 workers. The independent Ubuntu
+summary at `4b6948d` now supplies 20 controlled and 12 live measured runs, plus four
+controlled warm-ups. Eight workers has the fastest controlled/live medians, lowest
+observed live sample SD, unchanged 97.5% live feed success, and peak live RSS below
+750 MiB. It is the **preferred operational configuration**. The application default
+stays one; this recommendation does not deploy the change or approve integration.
 
 Evidence:
 [accepted controlled campaign](evidence/windows-controlled.json),
 [preserved failed clock audit](evidence/windows-initial-clock-audit.json),
 [operator-supplied initial live results](evidence/ubuntu-initial-live.json),
 [final local validation](evidence/validation-local.json).
+
+Closure evidence: [typed independent summary](evidence/ubuntu-acceptance-summary.json),
+[controlled summary](evidence/ubuntu-controlled-summary.md),
+[repeated live summary](evidence/ubuntu-live-summary.md),
+[Ruff provenance](evidence/static-analysis-provenance.json), and
+[fresh local closure validation](evidence/closure-validation-local.json).
+The requested `ubuntu-controlled.json` and `ubuntu-live.json` raw files are absent;
+the new summary files are locally rendered from supplied measured statistics, not
+represented as imported raw exports. The summary passes its separate Draft 2020-12
+schema. Raw campaigns cannot yet be checked against `benchmarks/campaign.schema.json`.
 
 ## 2. Original performance problem
 
@@ -60,6 +74,7 @@ diagrams. Worker precedence remains CLI → YAML → 1, with actual integers 1�
 | `b42e99f` | Collection-thread ownership test for the centralized emitter. |
 | `e2c5ee4` | Controlled/live benchmark harness, schema, HTTP fixtures and integrity contracts. |
 | `3d06b06` | High-resolution monotonic scheduling/audit clocks and timeout-handler audit correction. |
+| `4b6948d` | Validated implementation/report checkpoint used by the independent Ubuntu campaign; Python implementation unchanged from `3d06b06`. |
 
 At most one job per normalized configured hostname is active. Cooldown begins when
 completion is observed, including anticipated failures. Eligible unrelated hosts
@@ -112,6 +127,7 @@ HTML access challenges returned as HTTP 200 still require operator interpretatio
 | Measured code | `3d06b06cecfb4f616aa9d4e79404140af3924e3c`; benchmark code SHA-256 `1a2e5592a0250ff4232909334ea804560a18f16aecc364fb03842c34b844989d`. |
 | Accepted campaign | `controlled-standard-hires-20261211`; UTC 2026-12-12 03:45:49–03:47:26; seed 20261211. The recorded dirty flag reflects documentation edits; measured Python code was committed and unchanged. |
 | Initial live VM | Operator-reported Ubuntu VMware, Python 3.12.16, 2 vCPUs, approximately 15 GiB RAM, code `3b43bad`. Not accessed remotely by Codex. |
+| Final independent VM evidence | Operator-supplied controlled/live summaries and wheel-inclusive regression for `4b6948d5ad7c7165471ac2d257871855039a9406`; same reported Ubuntu/Python 3.12.16/2-vCPU/~15-GiB environment; seed 20261211. Raw run timestamps were not supplied. |
 | Original registry | 40 feeds / 32 configured hostnames; SHA-256 `be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc`, unchanged before/after both local campaigns and final validation. |
 
 ## 7. Historical benchmark comparison
@@ -130,6 +146,8 @@ handlers are excluded from the client-parallelism indicator because they can out
 the client. A fresh campaign was run; no old event or HTTP trace was rewritten.
 
 ## 8. Accepted controlled results
+
+### Historical Windows campaign
 
 Five measured trials per row; four additional warm-ups are excluded from statistics.
 Values below are rounded; the evidence JSON retains exact measurements.
@@ -153,13 +171,35 @@ observed for 2/4/8 workers, and not for one worker after excluding abandoned tim
 handlers. No unexpected deadlock was observed. These trials establish behavior for
 this fixture, not universal scheduler liveness under every possible environment.
 
+### Independent Ubuntu campaign at `4b6948d`
+
+Five measured repetitions and one warm-up per configuration; statistics preserve
+operator-supplied precision rather than recalculating ratios from rounded medians.
+
+| Workers | n | Min s | Median s | Mean s | Max s | Sample SD s | Reduction | Speedup |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5 | 2.547 | 2.549 | 2.564 | 2.587 | 0.021 | 0% | 1.000× |
+| 2 | 5 | 1.711 | 1.759 | 1.759 | 1.802 | 0.033 | 31.018% | 1.450× |
+| 4 | 5 | 1.372 | 1.384 | 1.387 | 1.407 | 0.013 | 45.697% | 1.842× |
+| 8 | 5 | 1.219 | 1.231 | 1.233 | 1.248 | 0.012 | 51.698% | 2.070× |
+
+Reported controlled equivalence is true. Mismatches, invalid structured records,
+unexpected summary discrepancies, same-host overlaps, cooldown violations, worker
+violations and outstanding-limit violations are all zero. The **75% success rate is
+the fixture's expected invalid-feed/HTTP-error/timeout mix**, not production loss.
+No controlled CPU/RSS figures or per-run hashes were supplied in this summary; those
+remain unavailable here. Local Windows evidence and independent Ubuntu evidence are
+kept separate rather than pooled.
+
 ## 9. Available live results
+
+### Initial single-run observations (historical)
 
 **Operator-supplied, one observation per configuration, code `3b43bad`.** Original
 artifacts remain on the VM under `~/chaos-benchmarks/co-perf-001/20261211_210854`.
 The raw directory was not accessed here. Concatenated structured records were reported
-in every run; exact invalid-line counts are unavailable. Repeated post-fix live
-results, variance and reliable live medians are **pending**.
+in every initial run; exact invalid-line counts for that historical campaign are
+unavailable. The post-fix repeated campaign is documented separately below.
 
 | Workers | Wall s | Ingestion s | Peak RSS KiB | User CPU s | System CPU s | Process CPU | Successful feeds | Documents |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -174,6 +214,25 @@ swap activity was zero. Process CPU percentages are not whole-VM utilization.
 The single 8-worker comparison is approximately 62.0% shorter / 2.63× faster; this
 does not establish a statistically validated live speedup or article equivalence.
 
+### Independent repeated live campaign at `4b6948d`
+
+Three measured runs per configuration, twelve total, with no live warm-ups:
+
+| Workers | n | Min s | Median s | Mean s | Max s | Sample SD s | Reduction | Speedup |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3 | 52.095 | 53.685 | 54.147 | 56.660 | 2.318 | 0% | 1.000× |
+| 2 | 3 | 28.393 | 28.643 | 29.355 | 31.030 | 1.456 | 46.647% | 1.874× |
+| 4 | 3 | 24.844 | 27.671 | 27.694 | 30.568 | 2.863 | 48.457% | 1.940× |
+| 8 | 3 | 24.357 | 24.915 | 24.987 | 25.689 | 0.669 | 53.591% | 2.155× |
+
+The supplied summary reports zero invalid structured records, collection-summary
+discrepancies, worker-capacity violations and outstanding-limit violations; no early
+campaign stop. **Live controlled-equivalence is not applicable. Live hostname overlap
+and cooldown were not measured by the analyzer and remain null, not zero.** Full raw
+export import is pending, including the exact unsuccessful-feed identities. Equal
+97.5% success rates do not establish that all twelve runs failed for the same source.
+Three samples do not establish reliable tail latency or a universal performance optimum.
+
 ## 10. CPU and memory analysis
 
 | Workers | Controlled peak RSS KiB range | Controlled median total process CPU s |
@@ -187,8 +246,18 @@ Windows measurements use `GetProcessTimes` and peak working set. Small CPU diffe
 are not evidence of an improved parsing algorithm. The accepted local maximum is
 33676 KiB; it cannot predict memory for the 40-feed live workload. Initial VM
 8-worker memory was about 39.4 MiB above sequential, and the 4-worker single peak
-was about 461.0 MiB. Repeated reference-VM RSS below 750 MiB remains an acceptance
-gate. Windows swap activity is explicitly unavailable; Unix/GNU Time swap counters
+was about 461.0 MiB. The final repeated VM resource measurements are:
+
+| Workers | Live peak RSS KiB range | Median CPU s | Feed success | Documents/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 443140–443352 | 15.740 | 97.5% | 20.490 |
+| 2 | 458476–462228 | 16.380 | 97.5% | 38.404 |
+| 4 | 470108–497912 | 16.240 | 97.5% | 39.753 |
+| 8 | 480644–487964 | 16.320 | 97.5% | 44.151 |
+
+The eight-worker observed maximum is **476.5 MiB**, below 750 MiB; the maximum
+across every tested configuration is 486.2 MiB. These are observed ranges, not memory
+guarantees for arbitrary inputs. Windows swap activity is explicitly unavailable; Unix/GNU Time swap counters
 can be unsupported and a zero count is not proof of no swap I/O.
 
 ## 11. Data integrity validation
@@ -200,12 +269,15 @@ titles, publication values, content, summaries and original per-source order.
 Normalized hashes cover the full normalized contract. Summary and failed-feed identity
 comparisons are separate from record counts.
 
-Accepted campaign aggregate hashes, identical in every configuration and repetition:
+Historical accepted **Windows** aggregate hashes, identical in every configuration
+and repetition within that campaign:
 
 - Raw: `6675988eb827d1cafe0253b3541b5fb93ec7aad65c310c7bcba8083d6009bbfa`.
 - Normalized: `5de761ddd9b0da3606a527906f2097bb995b9e4a7afe7da05ab9fadb69383d92`.
 
-Per-source reference manifests and per-run hashes are in the curated evidence.
+Per-source Windows reference manifests and per-run hashes are in the curated evidence.
+Independent Ubuntu equivalence is supplied as true, but its per-run raw hashes have
+not been imported or directly inspected here.
 Ephemeral fixture ports are fixed within one campaign; different campaigns can have
 different URL hashes. Live document counts varied and cannot be declared equivalent
 from counts alone. Existing same-day replay/deduplication integration tests pass in
@@ -219,7 +291,10 @@ CO-SRC-001 is `this_week_in_startups_video`,
 The operator observed failure in 4/4 worker configurations, taking
 0.138/0.142/0.107/0.199 seconds for 1/2/4/8 workers. Coverage was 97.5% in every run.
 It failed sequentially too; no evidence attributes this failure to concurrency.
-Validation must continue rejecting it. The registry was not disabled or replaced.
+The repeated live summary reports 97.5% success but does not supply per-run failure
+identities. The raw exports are unavailable, so **the same-source claim for all twelve
+repeated runs is not verified**. CO-SRC-001 stays open. Validation must continue
+rejecting invalid feeds. The registry was not disabled or replaced.
 Inspect provider responses/redirects and evaluate an official feed as a separate
 remediation; no replacement has been identified and verified here.
 
@@ -228,6 +303,8 @@ Total-outage tests still stop normalization/publication and preserve prior outpu
 partial coverage reporting and valid-empty classification remain correct.
 
 ## 13. Regression, security and packaging results
+
+### Historical local implementation validation
 
 - Final full suite with the final distribution wheel: **214 passed, zero skipped,
   30.58 seconds**, Python 3.11.1.
@@ -249,8 +326,45 @@ partial coverage reporting and valid-empty classification remain correct.
   Wheel SHA-256: `f47391fcfb0007d43a17395069a7654e173c31b6add5c679b8d9078869c9e75e`.
 
 The usual wheel-artifact skip is cleared when `CHAOS_TEST_WHEEL_DIR` is supplied.
-Final Python 3.12 was unavailable locally. The existing 3.12 `datetime.utcnow()`
-warning remains tracked as CO-QUAL-005, not silently fixed or claimed absent.
+Python 3.12 remains unavailable locally. Its independent final results are now supplied
+below. The existing `datetime.utcnow()` warning remains tracked as CO-QUAL-005.
+
+### Independent Ubuntu acceptance and fresh local closure
+
+The operator reports **214 passed, zero failures, zero skipped, one UTC-deprecation
+warning in 10.61 seconds**, a successful wheel build, passing dependency integrity,
+and zero Bandit findings over 1,658 lines at `4b6948d`. The tree was clean and branch
+divergence 0/0 before evidence import. These are independent supplied results, not
+commands executed remotely by Codex.
+
+Fresh local closure on unchanged Python 3.11.1 implementation code passed **214 tests
+with the new wheel in 30.38 seconds**, plus ten consecutive **147-pass** ingestion
+runs (1,470 passes, zero failures). Local dependency integrity and Bandit passed:
+zero findings over the same **1,658 source lines**, retaining the three reviewed
+subprocess annotations. Ignored build/evidence/validator artifacts are excluded from
+the recursive benchmark scan. The fresh wheel SHA-256 is
+`a8f2543e95c6bd095899188b30b830b1f6debc8f4935fe7410abdb00c9b9fec3`.
+
+### Equivalent-scope Ruff provenance
+
+| Scope/platform | Pre-project `e52820d` | Final implementation | Explanation |
+| --- | ---: | ---: | --- |
+| Original narrow Unix scope: collector and `test_ingest.py` | 23 | 22 | Broad-exception BLE001 removed by the scoped exception-handling change. |
+| Expanded Unix scope requested for closure | 33 | 32 | Adds ten inherited normalizer findings; introduces no new findings. |
+| Same expanded scope executed on Windows, Ruff 0.17.7 | 30 | 29 | Unix-only EXE001 is not enforced on Windows. All 29 current diagnostics match pre-project rule/lineage after line mapping. |
+
+Final Unix rules are UP006 14, UP035 6, RUF059 4, EXE001 3, UP045 3 and UP017 2.
+The added normalizer scope contributes UP006 5, UP035 2, UP045 2 and EXE001 1.
+The only three shebang-bearing files in scope are `ingest/rss_collector.py`,
+`ingest/normalize.py` and `tests/test_ingest.py`; all retained identical shebangs and
+Git mode `100644` from `e52820d`. This verifies inherited Unix EXE001 conditions by
+source/mode inspection, not by pretending Windows emitted Unix diagnostics.
+The normalizer blob itself is unchanged. All newly introduced Python files are clean.
+Thus **23 + 10 − 1 = 32**; no quality remediation is needed. See the complete
+[rule/location and Git-mode audit](evidence/static-analysis-provenance.json).
+The previous local total 31 included two pipeline-health findings outside this
+closure command's scope. Unrelated typing, permissions, UTC and unused-variable debt
+is preserved and separately tracked as CO-QUAL-001/005.
 
 ## 14. Known limitations
 
@@ -271,20 +385,45 @@ development stashes/backups are untouched. Main remains at `e52820d`.
 | Workers | Recommendation supported by current evidence |
 | ---: | --- |
 | 1 | Unchanged application default; sequential fallback and troubleshooting. |
-| 2 | Conservative concurrency; local median reduction 29.9%. |
-| 4 | Provisional deployment-trial candidate; local median reduction 42.7%, bounded outstanding capacity 8. Repeated reference-VM acceptance still required. |
-| 8 | Higher-throughput candidate; about 11.1% further local median reduction versus 4. Not demonstrated to be statistically optimal in production. |
+| 2 | Conservative concurrency; repeated live median reduction 46.647%. |
+| 4 | Supported intermediate configuration; repeated live median reduction 48.457%. The prior four-worker recommendation was provisional Windows-only guidance. |
+| 8 | **Preferred operational configuration**: controlled/live medians 1.231/24.915 seconds; live reduction 53.591%, speedup 2.155×, sample SD 0.669 seconds; observed peak live RSS 476.5 MiB. |
 | 16 | Supported optional experiment; not measured or enabled in these campaigns. |
 
-Four is a balanced initial trial rather than a claim that eight is unsafe. The
-single VM measurements show the largest initial gain at two workers,
-while the local fixture benefits further through four. Publisher review, repeated
-live medians/variance, memory, queue delays and reliability must determine deployment.
-A default-worker change requires a separate decision and approval.
+Eight is the fastest measured configuration in both modes and has the lowest observed
+live runtime sample SD, controlled equivalence, zero controlled host/capacity
+violations, RSS below target and consistent live success. With only three live runs,
+this is a measured operational recommendation rather than a universal optimum.
+Sixteen was not benchmarked. Default remains one; deployment and merge need approval.
+
+Exact collector invocation after operational approval:
+
+```bash
+python -m ingest.rss_collector --sources ingest/sources.yaml --workers 8 --sleep 0.5
+```
+
+Use those arguments in the operator-managed collector service/job command. For a
+separately managed complete deployment registry (not this repository's validated
+registry), the equivalent fragment is:
+
+```yaml
+defaults:
+  workers: 8
+```
+
+Select that complete registry explicitly, for example
+`python -m ingest.rss_collector --sources /etc/chaos-observatory/sources.yaml --sleep 0.5`.
+Feed definitions must be retained in the deployment copy. The unchanged repository
+registry and application still default to one. `run_pipeline.py` has no `--workers`
+flag and fixes its registry path; changing full-pipeline configuration wiring is a
+separate approved deployment task (CO-004), not an implemented closure feature.
 
 ## 16. Independent Ubuntu reproduction
 
-Run from the feature-branch checkout with its validated `.venv` and publisher
+The independent campaign is already reported complete; do not rerun public feeds
+merely to close this work. Import/review the existing raw exports when available.
+The following historical reproduction recipe is retained for a future separately
+authorized campaign. Run from the feature-branch checkout with its validated `.venv` and publisher
 permission to execute the live portion. The original VM evidence directory must
 remain untouched. The timestamp creates new campaign paths; HTTP restrictions stop
 the live campaign rather than trigger a retry. The 60-second inter-run delay is not
@@ -315,19 +454,23 @@ python -m benchmarks.analyze_ingestion_benchmark "$OUT/live"
 
 | Gate | Status |
 | --- | --- |
-| Logging defect reproduced/fixed; every controlled JSONL event parseable | Passed locally |
+| Logging defect reproduced/fixed | Closed: zero invalid structured records in independent controlled and repeated live summaries; local subprocess reproduction/fix verified |
 | Harness tested; source snapshot and operational-data isolation | Passed locally |
 | Controlled document loss / ordering discrepancies | Zero observed across all 24 accepted runs |
 | Same-host overlap / cooldown / worker-capacity / outstanding-work violations | Zero observed in accepted campaign and controlled regressions |
-| Selected local median improvement ≥20% | Passed: four workers, 42.682% |
-| Reference-VM repeated median improvement ≥20% | Pending |
-| Reference-VM repeated peak collector RSS <750 MiB | Pending; initial single observations below target |
-| Unexplained live reliability degradation | Initial feed coverage unchanged at 39/40; repeated post-fix live evidence pending |
-| Regression, dependencies, app/security, packaging | Passed in recorded local Python 3.11.1 scope |
-| Final independent Python 3.12 and repeated live campaign | Pending; exact commands supplied |
+| Local median improvement ≥20% | Passed historically: eight workers, 49.064% |
+| Reference-VM repeated median improvement ≥20% | Passed on supplied evidence: eight workers, 53.591% live and 51.698% controlled |
+| Reference-VM repeated peak collector RSS <750 MiB | Passed on supplied evidence: eight-worker maximum 476.5 MiB |
+| Unexplained live reliability degradation | No reported feed-success-rate degradation: 97.5% across configurations; repeated failure identities remain unaudited |
+| Regression, dependencies, app/security, packaging | Passed locally and in supplied independent Ubuntu/Python 3.12.16 evidence |
+| Static analysis provenance | No new findings; expanded baseline 33 → final 32 on Unix, with all inherited conditions verified |
+| Final independent Python 3.12 and repeated live campaign | Supplied results incorporated: 32 measured runs plus four controlled warm-ups; 214 regression passes |
+| Raw campaign import / schema / twelve-run failure identities | Pending archival/audit follow-up; typed summaries validated under the assignment's explicit fallback |
 | Documentation and source-health finding | Recorded; unhealthy source remains open |
 | Deployment/default/merge approval | Pending; no merge or default change performed |
 
-The branch is prepared for independent review and measurement. CO-PERF-001 must not
-be marked fully accepted for deployment until the pending reference-VM gates and
-integration decision are resolved.
+**CO-PERF-001 engineering validation is complete on the supplied measured evidence
+and fresh local checks.** The branch is ready for integration review, not an automatic
+merge or deployment. Raw export import/schema verification and twelve-run failure
+identity review remain explicit follow-ups; CO-SRC-001 stays open. No default-worker
+change or production approval is implied.

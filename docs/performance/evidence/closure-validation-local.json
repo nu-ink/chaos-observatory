@@ -1,0 +1,66 @@
+{
+  "validated_implementation_commit": "4b6948d5ad7c7165471ac2d257871855039a9406",
+  "python": "3.11.1",
+  "platform": "Windows",
+  "scope": "Fresh closure validation on unchanged application/test code; no public live benchmark rerun",
+  "full_regression": {
+    "passed": 214,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 0,
+    "seconds": 30.38,
+    "wheel_inclusive": true
+  },
+  "repeated_ingestion": {
+    "runs": 10,
+    "passes_per_run": 147,
+    "total_passes": 1470,
+    "failures": 0,
+    "pytest_seconds": [
+      1.82,
+      1.74,
+      1.73,
+      1.7,
+      1.73,
+      2.04,
+      1.9,
+      1.87,
+      1.8,
+      1.71
+    ],
+    "mean_pytest_seconds": 1.804
+  },
+  "wheel": {
+    "built": true,
+    "isolated_source_copy": true,
+    "sha256": "a8f2543e95c6bd095899188b30b830b1f6debc8f4935fe7410abdb00c9b9fec3"
+  },
+  "dependencies": "pip check passed",
+  "bandit": {
+    "findings": 0,
+    "scanned_lines": 1658,
+    "reviewed_existing_annotations": 3,
+    "scope": "ingest/ benchmarks/, excluding ignored benchmarks/results/ generated artifacts"
+  },
+  "ruff": {
+    "current_windows": 29,
+    "baseline_windows_equivalent": 30,
+    "reconstructed_final_unix": 32,
+    "reconstructed_baseline_unix_equivalent": 33,
+    "new_diagnostics": 0,
+    "removed_BLE001": 1,
+    "provenance_file": "static-analysis-provenance.json",
+    "exit_status": "Nonzero for inherited findings; not a clean lint pass"
+  },
+  "schema": {
+    "engine": "jsonschema 4.26.0 / Draft202012Validator",
+    "summary_schema": "ubuntu-acceptance-summary.schema.json",
+    "summary_validated": true,
+    "raw_campaign_schema_validated": false,
+    "tooling_install": "Ignored temporary target; no application dependency edits"
+  },
+  "registry_sha256": "be3672510d4defbd5b0fb314adef1d04a0dca726ce2308736ba4e2d3fc7f96fc",
+  "independent_ubuntu_results": "Separately supplied by operator; not executed remotely by Codex",
+  "application_default_workers": 1,
+  "recommended_operational_workers": 8
+}

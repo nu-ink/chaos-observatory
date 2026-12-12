@@ -70,13 +70,13 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 
 The table defines validation targets. See the verified offline end-to-end scope above and track remaining work in [Roadmap](ROADMAP.md).
 
-## CO-PERF-001 current validation
+## CO-PERF-001 Windows implementation validation (historical)
 
 Local validation on December 11, 2026 (America/Chicago; artifact timestamps use UTC)
 used Windows, Python **3.11.1**, pytest 9.2.0 and code through `3d06b06`.
-Python 3.12 was not available locally. The operator independently reported Ubuntu
-Python 3.12.16 results for `3b43bad`; the final logging/benchmark revisions still need
-independent 3.12 execution. Historical totals above remain tied to their own commits.
+Python 3.12 was not available locally. At that stage, final independent 3.12 results
+were pending; the closure evidence below now supplies them for `4b6948d`.
+Historical totals above remain tied to their own commits.
 
 | Check | Actual local result |
 | --- | --- |
@@ -145,4 +145,53 @@ The [benchmark guide](benchmarks/README.md) defines standard and smoke workloads
 canonicalization exclusions, clock provenance, publisher cooldowns, metadata and
 statistics. The [performance report](docs/performance/CO-PERF-001.md) records the
 accepted controlled campaign, the preserved failed coarse-clock audit, live evidence,
-recommendations and remaining independent VM checks.
+recommendations, independent acceptance and remaining raw-archive follow-ups.
+
+## Final independent Ubuntu acceptance and local closure
+
+The operator supplied independent measurements for `4b6948d` on Ubuntu VMware,
+Python 3.12.16, 2 vCPUs and approximately 15 GiB RAM: **214 passed, zero failed/skipped,
+one warning, 10.61 seconds**, successful wheel build, passing dependency integrity,
+and zero Bandit findings over **1,658 lines**. The warning remains the deprecated
+`datetime.utcnow()` path in `ml/ml_sentiment_shift.py` (CO-QUAL-005). The pre-import
+working tree was reported clean with branch divergence 0/0.
+
+Independent campaigns comprise **20 controlled measured runs + four warm-ups** and
+**12 live measured runs**. Controlled equivalence is true and every supplied
+controlled integrity counter is zero. Invalid structured log records are zero in
+both modes. The 75% controlled success rate is intentional fixture failure coverage;
+the live rate is 97.5%. Live overlap/cooldown and controlled-equivalence are null
+(unmeasured/not applicable), never substituted with zero.
+
+The raw `ubuntu-controlled.json` and `ubuntu-live.json` exports are absent locally.
+The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and its
+Markdown tables are rendered from the supplied statistics with that limitation
+explicit. Draft 2020-12 schema and semantic checks pass for this summary envelope;
+full campaign-schema validation and twelve-run failure-identity verification await
+raw import. No new public requests were made for closure.
+
+Fresh local closure on the same unchanged implementation (Python 3.11.1) passed
+**214 wheel-inclusive tests in 30.38 seconds**, with ten consecutive **147-test**
+ingestion runs (1,470 passes, zero failures). The fresh isolated wheel SHA-256 is
+`a8f2543e95c6bd095899188b30b830b1f6debc8f4935fe7410abdb00c9b9fec3`.
+Dependency integrity and recursive source Bandit passed: **zero findings, 1,658 lines**,
+three existing reviewed subprocess annotations. Generated build/validator artifacts
+under `benchmarks/results/` were excluded, not historical source code remediated.
+
+### Ruff scope and provenance
+
+The closure's exact expanded scope yields **29 inherited findings on Windows**:
+UP006 14, UP035 6, RUF059 4, UP045 3 and UP017 2. Unix adds **three inherited EXE001**
+conditions: unchanged shebangs and Git mode `100644` in `ingest/rss_collector.py`,
+`ingest/normalize.py`, and `tests/test_ingest.py`. Ruff documents that EXE001 is not
+enforced on Windows. The original narrow Unix 23 becomes expanded baseline 33 by
+adding ten inherited normalizer findings; removing BLE001 yields final **32**.
+The same-tool source/line comparison against `e52820d` matches every current diagnostic
+and finds no new ones. No code-quality remediation is needed or performed.
+The earlier local 31-finding scope additionally included two pipeline-health findings.
+See [the complete provenance record](docs/performance/evidence/static-analysis-provenance.json).
+
+The schema validator was installed only into an ignored temporary tooling target;
+application dependencies and Python source are unchanged. Engineering validation is
+complete on the supplied independent evidence and local checks; deployment/integration
+approval, raw archive import and source-health follow-up remain separate.
