@@ -44,6 +44,8 @@ def test_built_wheel_contains_code_and_static_resources_only():
         "chaos_observatory/health/run_healthcheck.py",
         "ingest/sources.yaml",
         "ingest/sources_retry.yaml",
+        "ingest/events.py",
+        "ingest/scheduler.py",
         "storage/schema.sql",
     } <= contents
     assert not any(
