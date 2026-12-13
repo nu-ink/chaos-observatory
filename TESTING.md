@@ -63,6 +63,22 @@ Run `python -m pytest -q tests/test_sqlite_recovery.py`. The drill uses only tem
 
 For a manual drill, identify the database used by the process being tested and practice on a nonproduction copy. The wrapper's default is `data/chaos_observatory.sqlite3`; do not assume the configured path or the checked-in `storage/chaos.db` is the active database. Use SQLite's online backup API, not a filesystem copy of the main database while it is open in WAL mode. Back up to a new file, restore from that snapshot to a second new file, and validate integrity, foreign keys, expected counts and known records before relying on the backup. Never restore over the live file for a drill. The regression does not verify operational scheduling, retention, production recovery, or the JSONL inputs and report artifacts used by the default pipeline.
 
+## Configuration audit (CO-004)
+
+The checked-in service template was copied to an isolated directory with a
+`.service` suffix and validated with systemd 257's `systemd-analyze --user verify --man=no`.
+Use an existing writable `XDG_RUNTIME_DIR` or provide a temporary one for the
+verifier. The unmodified unit failed with `Failed to resolve unit specifiers`;
+doubling the inline `date` format percent signs in a scratch copy removed that
+static error. No service was installed or started.
+
+Running only the extracted shell with a fixed UTC date, one temporary raw file,
+and stub stage commands confirmed that a nonzero collector exit stops publication;
+a zero exit calls standalone reporting with fixed paths and 7-day windows, then
+retention without `--apply`. This probe does not validate systemd's shell expansion,
+sandbox or production behavior. The existing offline pipeline tests cover the
+manual runner's real collector-to-reporter coverage handoff.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |

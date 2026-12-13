@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-13
+
+- CO-004 configuration audit: document CLI and YAML ownership, JSONL and SQLite boundaries, and the scheduled template's missing collector-summary handoff. Static verification on systemd 257 rejected the template's unescaped date formats; a scratch copy passed after escaping them. Shell-only probes and 215 regression tests on each of Python 3.11 and 3.12 passed, alongside focused lint, editable install and wheel build. No application code or service changed; scheduled runtime and performance were not measured. See [Architecture](ARCHITECTURE.md#configuration-and-storage-ownership-co-004).
+
 ## 2026-12-12
 
 - CO-PERF-001 engineering acceptance: incorporate operator-supplied Ubuntu/Python 3.12.16 evidence for `4b6948d` (32 measured runs, four warm-ups; controlled/live medians at eight workers 1.231/24.915 seconds; zero invalid structured records in both modes). Prefer eight workers operationally while retaining default one. Independent wheel-inclusive regression: 214 passed, one existing UTC warning; security: zero findings over 1,658 lines. The raw controlled and live Ubuntu exports accompany this change. Campaign schema validation and failure-identity verification across the twelve live runs remain open. Deployment and integration require separate approval.

@@ -13,7 +13,8 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 - **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.
 
-- [ ] **Audit the existing architecture and technical debt.** Trace stage inputs/outputs, configuration ownership, service entry points, and storage boundaries. Record findings and next decisions in [Architecture](ARCHITECTURE.md) and [Known Issues](KNOWN_ISSUES.md).
+- [x] **Audit pipeline configuration and storage boundaries (CO-004).** The [architecture audit](ARCHITECTURE.md#configuration-and-storage-ownership-co-004) traces stage inputs and outputs, effective settings, manual versus scheduled entry points and SQLite boundaries.
+- [ ] **Unify manual and scheduled pipeline orchestration (CO-004 follow-up).** Preserve defaults and dry-run retention; verify partial-coverage warnings and total-outage behavior for the scheduled path before deployment.
 - [x] **CO-E2E-001: Test end-to-end pipeline execution.** The offline fixture checks raw and normalized records, all four deterministic analyzers, and weekly report contents. See [Testing](TESTING.md).
 - [ ] **Establish performance baselines.** Ingestion controlled/live baselines are established from local evidence and supplied independent Ubuntu summaries under CO-PERF-001. Raw campaign schema validation, per-run failure-identity verification and non-ingestion stage baselines remain open; compare like for like.
 - [ ] **Implement source health monitoring.** Separate fetch failures from valid empty feeds, stale data, parser warnings and recovered sources; verify alerts with offline fixtures. CO-ING-001 stops reports on total outages; CO-ING-002 discloses partial coverage for the current run. Historical coverage, staleness tracking, recovery and alerting remain open.
