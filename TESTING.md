@@ -57,6 +57,73 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_replay.py`. Replay the two-region RSS fixture in the same UTC partition and verify normalized article identities, all analyzer document counts, and actual Markdown totals and per-source counts. A third poll includes one additional article. Normalization retains the first record for a nonblank source ID and exact URL within each input file; it does not rewrite raw observations, discard records missing identity, merge reports across sources, or deduplicate across dates. A changed article body at the same exact URL remains available in raw data but does not replace the first normalized record in that partition.
 
+## Aggregate analysis status regression (CO-OBS-001)
+
+Run `python -m pytest tests/test_pipeline_analysis_status.py -v` and
+`python -m pytest tests/test_pipeline_source_health.py -v`. The new offline tests
+patch the four analyzer entry points, use a deterministic monotonic clock and capture
+pipeline logs. They verify all-success, one/multiple/all-skipped outcomes, names and
+counts, fatal exits, unchanged exception propagation, fail-fast ordering, report
+generation after PARTIAL/SKIPPED, report suppression after failure, report failure
+after PARTIAL, exit codes and absence of the former unconditional success messages.
+A separate case checks unchanged report arguments and collection-summary identity.
+The existing source-health/replay tests continue to exercise the real analyzers and
+reporter with local fixtures. No live feeds or model downloads are required.
+
+Initial validation on December 13, 2026 (America/Chicago), Windows/Python **3.11.1**,
+on changes based on `fd69ed5`, subsequently committed as `4d16712` on
+`fix/co-obs-001-analysis-status`:
+
+| Check | Result |
+| --- | --- |
+| Before implementation: existing source-health suite | 23 passed |
+| Before implementation: new regression suite | 11 failed, 3 passed; reproduced absent summaries and misleading aggregate success |
+| Intermediate run | 13 passed, 1 failed because the test expected one extra clock read on the exception path; assertion corrected |
+| Final new status regressions | 14 passed, 0.11 s |
+| Final source-health regressions | 23 passed, 2.88 s |
+| Full suite with built-wheel directory and offline model settings | Offline-build wheel: 228 passed, 32.72 s; standard isolated wheel: 228 passed, 31.41 s; zero skips and warnings in both runs |
+| CI-equivalent Flake8 (`--select E9,F63,F7,F82`) | Passed for every tracked Python file and the new untracked regression file |
+| Standard isolated `pip wheel --no-deps` | Initial attempt failed before building because restricted network prevented fetching setuptools; retry with build-dependency network access passed |
+| Offline wheel (`--no-deps --no-build-isolation`) | Passed using installed setuptools 84.2.1 and wheel 0.48.0; artifact checked by the full suite |
+
+The standard isolated wheel SHA-256 is
+`160f1aa14b5d395d36e95adb9b8d465472b4774aec00009d6f7e6b4d6f8d2255`.
+The earlier offline-build wheel SHA-256 was
+`b42543086e54b329a641f24f063e26f4a4c641e85cff399eecf4d1b48e37fdc9`.
+Python 3.12 was not available in that local Windows environment. The subsequent
+operator-reported pre-integration validation for `4d16712` records 228 passes on
+Windows, 228 passes with one existing warning on Ubuntu, 14 targeted passes on
+both platforms, passing GitHub Actions and all five pre-commit hooks. These are
+pre-integration results, separate from the resolved-merge checks below. Inherited
+Ruff debt and CO-QUAL-005's previously reported UTC warning remain separate.
+
+### Resolved integration candidate
+
+The uncommitted merge combines feature commit `4d16712` with `origin/main`
+`447fa18`. Backup branch `backup/co-obs-001-before-integration` retains `4d16712`.
+Fresh Windows validation used the existing `.venv311` (Python 3.11.1):
+
+| Check | Resolved-merge result |
+| --- | --- |
+| Targeted suites | 14 analysis-status + 1 SQLite recovery + 23 source-health tests passed (38 total, 3.13 s) |
+| Standard isolated wheel | Built in a fresh temporary directory with `pip wheel --no-deps` |
+| Full suite with the newly built wheel | 229 passed, 31.56 s; zero skips or warnings |
+| CI-equivalent focused Flake8 | All tracked Python files passed |
+| Pre-commit | Black, isort, Flake8, Bandit and detect-secrets all passed with explicit staged-file scope plus the feature's runner/status tests |
+
+The wheel SHA-256 is
+`e465de8375ff5ac803f98504bb9356ad587cefa987527ac3b81a82bad19635b9`.
+The first explicit hook run required formatting of the incoming SQLite recovery
+test; its AST is identical to `origin/main`, and the formatted test passed again
+(1 test, 0.24 s). The final hook run passed without modifying files. Bandit's
+configured `-ll` scope covers the three Python files in that hook invocation,
+not dependencies or an all-severity repository audit. Temporary process-local
+cache paths allowed the hooks to finish without changing their configuration.
+Application code and the analysis-status regression file are unchanged from
+`4d16712`; archived benchmark JSON is identical to `origin/main`. Ubuntu results
+above predate this integration; the resolved candidate was validated on Windows.
+The merge remains staged for review, without a merge commit or push.
+
 ## SQLite recovery drill (CO-DB-001)
 
 Run `python -m pytest -q tests/test_sqlite_recovery.py`. The drill uses only temporary files and the real schema and DB wrapper. It checkpoints the schema, disables automatic checkpointing in the test connection, and commits a linked run, source, raw item, document and analysis result to the WAL (write-ahead log). Copying just the main file passes SQLite's integrity check but misses the document. The SQLite backup API captures it, and a restore to a third path preserves it even after deletion from the live test database. Verification checks integrity, foreign keys, exact counts and the document returned by a date/source/region query, as well as the raw and analysis result payloads.

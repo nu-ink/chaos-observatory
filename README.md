@@ -72,7 +72,7 @@ flowchart TD
 | --- | --- |
 | Collection: [sources.yaml](ingest/sources.yaml), [rss_collector.py](ingest/rss_collector.py), [scheduler.py](ingest/scheduler.py) | Indexed feed jobs → sequential or hostname-aware retrieval → ordered main-thread validation, JSONL and `CollectionSummary`. HTTP errors and invalid empty responses fail attempts. Usable bozo entries may succeed; valid empty feeds succeed. No successful feeds/no attempts yields nonzero status. |
 | ETL: [normalize.py](ingest/normalize.py) | Raw source/day files → common source, region, category, URL, publication, title and body fields. Rewrites matching normalized files. Invalid JSON can fail the stage. No global canonical deduplication or guaranteed UTC timestamp conversion. |
-| Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. Analyzer exit `2` means incomplete/insufficient data and continues. Other analysis errors and ingestion, normalization or reporting failures stop the cycle. Runner arguments fix paths/report windows. |
+| Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. AnalysisSummary distinguishes SUCCESS, PARTIAL, SKIPPED and FAILED with counts, analyzer names and duration. Analyzer exit `2` warns and continues; PARTIAL/SKIPPED aggregate completion logs use WARNING and still generate a report with pipeline exit 0. Fatal analysis errors and ingestion, normalization or reporting failures stop the cycle with exit 1. Runner arguments fix paths/report windows. |
 | Analysis: [frequency_drift.py](analyze/frequency_drift.py), [topic_convergence.py](analyze/topic_convergence.py), [silence_detection.py](analyze/silence_detection.py), [sentiment_shift.py](analyze/sentiment_shift.py) | Normalized windows → explainable JSON on stdout and optional Markdown. Minimum document/group thresholds can prevent results. Silence can reflect collection gaps. |
 | Reporting: [weekly_report.py](report/weekly_report.py) | Normalized JSONL and optional in-memory collection summary → `reports/YYYY-MM-DD/weekly_report.md`. Reporter derives its own counts, drift, silence and tone results; it does not consume analyzer JSON outputs. |
 | Optional SQL: [db.py](storage/db.py), [schema.sql](storage/schema.sql), [import_normalized_to_db.py](scripts/import_normalized_to_db.py) | Full helper supports runs, sources, raw items, documents, results and optional FTS5. Importer instead creates a simpler `documents` table and skips invalid JSON lines. Not a full-schema migration or automatic stage. SQL/filesystem errors can fail these workflows. |
@@ -148,6 +148,12 @@ python run_pipeline.py
 ```
 
 Runs once with seven-day current/baseline report windows. Initial datasets may be insufficient for analyzers. It does not launch health checks, SQLite import, ML or retention.
+
+CO-OBS-001 resolves misleading aggregate success messages: an exit-0 pipeline can
+have PARTIAL or SKIPPED analysis, reported at WARNING level with skipped analyzer
+names. SUCCESS requires all four analyzers to complete. A report is still generated
+for nonfatal analysis outcomes; source-health metadata and report arguments are
+preserved. See the [offline status regressions](TESTING.md#aggregate-analysis-status-regression-co-obs-001).
 
 Optional lock with an explicit local path, from the checkout on either shell:
 
@@ -231,7 +237,7 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 - DB defaults differ: helper `data/chaos_observatory.sqlite3`, importer `storage/chaos.db`, semantic configuration `data/chaos_observatory.db`. Schemas are not interchangeable without review. Importer defines `region` but omits it in INSERT; validate fidelity before using its output.
 - [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
 - [run_15min.sh](run_15min.sh) runs collection, normalization and frequency drift once. With `.venv` installed, use `BASE_DIR="$PWD" bash run_15min.sh` in Bash. Neither its name nor the runner docstring establishes a scheduler.
-- Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`; backup/restore remains unvalidated.
+- Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`. CO-DB-001 validates temporary SQLite backup/restore; production recovery and backup/restore of JSONL/report artifacts remain unvalidated.
 
 ## Repository structure
 
@@ -448,7 +454,8 @@ are available for full campaign-schema validation and a failure-identity audit
 across the twelve live runs. Independent Ubuntu
 wheel-inclusive regression: 214 passed, zero skipped, one known UTC warning; Bandit:
 zero findings over 1,658 source lines. Engineering validation is complete under the
-allowed summary-evidence fallback. Deployment and integration still need approval.
+allowed summary-evidence fallback. CO-PERF-001 merged into main in `fe5ba4b`;
+production deployment still needs approval. CO-OBS-001 integration remains pending.
 
 The operator supplied these **single-run** Ubuntu VM observations at `3b43bad`:
 

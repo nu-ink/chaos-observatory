@@ -14,6 +14,7 @@ Designed to be executed by systemd timer every 15 minutes.
 import logging
 import sys
 import time
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -27,6 +28,58 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(message)s",
 )
 log = logging.getLogger("chaos-pipeline")
+
+
+@dataclass
+class AnalysisSummary:
+    """Analyzer outcomes; unattempted steps after a fatal failure are not skipped."""
+
+    total_analyzers: int
+    completed: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+    failed: list[str] = field(default_factory=list)
+    elapsed_seconds: float = 0.0
+
+    @property
+    def status(self) -> str:
+        if self.failed:
+            return "FAILED"
+        if self.skipped:
+            return "PARTIAL" if self.completed else "SKIPPED"
+        return "SUCCESS"
+
+
+def _log_analysis_summary(
+    summary: AnalysisSummary, *, pipeline_elapsed: float | None = None
+) -> None:
+    level = {
+        "SUCCESS": logging.INFO,
+        "PARTIAL": logging.WARNING,
+        "SKIPPED": logging.WARNING,
+        "FAILED": logging.ERROR,
+    }[summary.status]
+    context = "Analysis" if pipeline_elapsed is None else "Chaos Observatory run"
+    duration = (
+        ""
+        if pipeline_elapsed is None
+        else f"; pipeline_duration={pipeline_elapsed:.2f}s"
+    )
+    log.log(
+        level,
+        "%s status=%s: analyzers total=%d completed=%d skipped=%d failed=%d; "
+        "completed_names=%s skipped_names=%s failed_names=%s; analysis_duration=%.2fs%s",
+        context,
+        summary.status,
+        summary.total_analyzers,
+        len(summary.completed),
+        len(summary.skipped),
+        len(summary.failed),
+        summary.completed,
+        summary.skipped,
+        summary.failed,
+        summary.elapsed_seconds,
+        duration,
+    )
 
 
 def utc_day() -> str:
@@ -71,7 +124,7 @@ def run_normalize(day: str):
     return exit_code
 
 
-def run_analysis(day: str):
+def run_analysis(day: str) -> AnalysisSummary:
     """Run all analysis steps."""
     log.info("Starting analysis")
 
@@ -104,30 +157,46 @@ def run_analysis(day: str):
         ),
     ]
 
-    start_time = time.time()
+    summary = AnalysisSummary(total_analyzers=len(analysis_steps))
+    start_time = time.perf_counter()
     for step_name, step_main, step_args in analysis_steps:
-        step_start = time.time()
-        exit_code = step_main(step_args)
-        step_elapsed = time.time() - step_start
+        step_start = time.perf_counter()
+        try:
+            exit_code = step_main(step_args)
+        except Exception:
+            summary.failed.append(step_name)
+            summary.elapsed_seconds = time.perf_counter() - start_time
+            log.exception(
+                "Analysis step '%s' raised an unexpected exception", step_name
+            )
+            _log_analysis_summary(summary)
+            raise
+        step_elapsed = time.perf_counter() - step_start
 
         if exit_code != 0:
             if exit_code == 2:
+                summary.skipped.append(step_name)
                 log.warning(
                     f"Analysis step '{step_name}' skipped or incomplete with exit code {exit_code} "
                     f"(took {step_elapsed:.2f}s)"
                 )
                 continue
+            summary.failed.append(step_name)
+            summary.elapsed_seconds = time.perf_counter() - start_time
             log.error(
                 f"Analysis step '{step_name}' failed with exit code {exit_code} (took {step_elapsed:.2f}s)"
             )
+            _log_analysis_summary(summary)
             raise RuntimeError(
                 f"Analysis step '{step_name}' failed with exit code {exit_code}"
             )
 
+        summary.completed.append(step_name)
         log.info(f"Analysis step '{step_name}' completed (took {step_elapsed:.2f}s)")
 
-    elapsed = time.time() - start_time
-    log.info(f"All analysis steps completed successfully (total: {elapsed:.2f}s)")
+    summary.elapsed_seconds = time.perf_counter() - start_time
+    _log_analysis_summary(summary)
+    return summary
 
 
 def run_report(day: str, *, collection: "CollectionSummary | None" = None):
@@ -163,7 +232,7 @@ def run_report(day: str, *, collection: "CollectionSummary | None" = None):
 
 def main():
     """Main pipeline orchestrator."""
-    pipeline_start = time.time()
+    pipeline_start = time.perf_counter()
 
     try:
         log.info("Chaos Observatory run started")
@@ -171,17 +240,15 @@ def main():
 
         collection = run_ingest()
         run_normalize(day)
-        run_analysis(day)
+        analysis = run_analysis(day)
         run_report(day, collection=collection)
 
-        total_elapsed = time.time() - pipeline_start
-        log.info(
-            f"Chaos Observatory run completed successfully (total: {total_elapsed:.2f}s)"
-        )
+        total_elapsed = time.perf_counter() - pipeline_start
+        _log_analysis_summary(analysis, pipeline_elapsed=total_elapsed)
         return 0
 
     except Exception as e:
-        total_elapsed = time.time() - pipeline_start
+        total_elapsed = time.perf_counter() - pipeline_start
         log.exception(f"Chaos Observatory run failed after {total_elapsed:.2f}s: {e}")
         return 1
 

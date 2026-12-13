@@ -8,7 +8,6 @@ from pathlib import Path
 
 from storage.db import open_db
 
-
 SCHEMA = Path(__file__).resolve().parents[1] / "storage" / "schema.sql"
 STAMP = "2026-12-01T12:00:00+00:00"
 URL = "https://example.invalid/recovery-marker"
@@ -22,7 +21,9 @@ WINDOW = {
 
 def snapshot(source, destination):
     with (
-        closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as src,
+        closing(
+            sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)
+        ) as src,
         closing(sqlite3.connect(destination)) as dst,
     ):
         src.backup(dst)
@@ -41,7 +42,9 @@ def test_sqlite_backup_restores_committed_wal_rows(tmp_path):
         assert writer.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         writer.execute("PRAGMA wal_autocheckpoint=0")
         assert tuple(writer.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()) == (
-            0, 0, 0
+            0,
+            0,
+            0,
         )
 
         run_id = live.run_start("daily")
@@ -90,7 +93,9 @@ def test_sqlite_backup_restores_committed_wal_rows(tmp_path):
         shutil.copyfile(live_path, main_only)
         with closing(sqlite3.connect(main_only)) as incomplete:
             assert incomplete.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
-            assert incomplete.execute("SELECT count(*) FROM documents").fetchone() == (0,)
+            assert incomplete.execute("SELECT count(*) FROM documents").fetchone() == (
+                0,
+            )
 
         snapshot(live_path, backup_path)
         with live.transaction() as conn:
@@ -99,20 +104,20 @@ def test_sqlite_backup_restores_committed_wal_rows(tmp_path):
 
         snapshot(backup_path, restored_path)
         recovered = restored.connect()
-        assert [tuple(row) for row in recovered.execute("PRAGMA integrity_check")] == [("ok",)]
+        assert [tuple(row) for row in recovered.execute("PRAGMA integrity_check")] == [
+            ("ok",)
+        ]
         assert recovered.execute("PRAGMA foreign_key_check").fetchall() == []
-        counts = recovered.execute(
-            """
+        counts = recovered.execute("""
             SELECT (SELECT count(*) FROM runs), (SELECT count(*) FROM sources),
                    (SELECT count(*) FROM raw_items), (SELECT count(*) FROM documents),
                    (SELECT count(*) FROM analysis_results)
-            """
-        ).fetchone()
+            """).fetchone()
         assert tuple(counts) == (1, 1, 1, 1, 1)
         docs = restored.query_documents_window(**WINDOW)
-        assert [(row["doc_id"], row["url"], row["published_at_utc"]) for row in docs] == [
-            ("wal-marker", URL, STAMP)
-        ]
+        assert [
+            (row["doc_id"], row["url"], row["published_at_utc"]) for row in docs
+        ] == [("wal-marker", URL, STAMP)]
         raw = recovered.execute(
             "SELECT run_id, source_id, raw_json FROM raw_items WHERE raw_id = ?",
             (raw_id,),

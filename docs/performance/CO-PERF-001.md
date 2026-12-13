@@ -5,7 +5,9 @@ timestamps use UTC (December 12). Status: **engineering validation complete** us
 the supplied independent Ubuntu measurements and fresh local closure checks.
 The raw Ubuntu exports are available for full campaign-schema validation and
 a failure-identity audit across the twelve live runs. Production deployment and
-integration approval remain separate. Default workers remain **1**; main is unmerged.
+integration approval remain separate. Default workers remain **1**. Main was
+unmerged at engineering closure; CO-PERF-001 subsequently merged in `fe5ba4b`
+(December 12, 2026). The CO-OBS-001 integration remains pending review.
 
 ## 1. Executive summary
 
@@ -469,10 +471,10 @@ python -m benchmarks.analyze_ingestion_benchmark "$OUT/live"
 | Final independent Python 3.12 and repeated live campaign | Supplied results incorporated: 32 measured runs plus four controlled warm-ups; 214 regression passes |
 | Raw campaign exports / schema / twelve-run failure identities | Exports available. Full campaign-schema validation and the failure-identity audit remain pending. Typed summaries validated under the permitted fallback. |
 | Documentation and source-health finding | Recorded; unhealthy source remains open |
-| Deployment/default/merge approval | Pending; no merge or default change performed |
+| Deployment/default/merge approval | At engineering closure: pending, no merge or default change. Subsequently: CO-PERF-001 merged via `fe5ba4b`; default remains 1 and production deployment still requires approval. |
 
 **CO-PERF-001 engineering validation is complete on the supplied measured evidence
-and fresh local checks.** The branch is ready for integration review, not an automatic
-merge or deployment. Raw campaign-schema validation and twelve-run failure
+and fresh local checks.** At closure the branch was ready for integration review;
+the subsequent CO-PERF-001 merge did not approve deployment. Raw campaign-schema validation and twelve-run failure
 identity review remain explicit follow-ups; CO-SRC-001 stays open. No default-worker
 change or production approval is implied.

@@ -30,6 +30,31 @@ Public RSS / Atom
 - [The systemd file](systemd/chaos-observatory.service.ini) is a separate oneshot template with inline commands, not a timer or a wrapper around `run_pipeline.py`. Verify which entry point is in use before changing deployment behavior.
 - External feed contents are untrusted data. Keep deterministic tests isolated from live feeds and use temporary storage. A fetch failure must not be interpreted as proof that a real-world signal went silent.
 
+## Aggregate analysis status (CO-OBS-001)
+
+`run_analysis()` returns a standard-library `AnalysisSummary` for nonfatal outcomes:
+the configured analyzer count, completed/skipped/failed names, derived status and
+elapsed seconds measured with `perf_counter()`. The four analyzers retain their
+order and arguments. Exit 0 records completion; exit 2 preserves the per-step
+warning and continues. Other nonzero exits log the failed summary and raise the
+existing `RuntimeError`. Unexpected analyzer exceptions are recorded, logged and
+re-raised unchanged. Later analyzers are not attempted after a fatal failure and
+are not counted as skipped.
+
+| Analysis status | Meaning | Aggregate log level | Report / pipeline exit |
+| --- | --- | --- | --- |
+| SUCCESS | All four analyzers completed | INFO | Generate / 0 |
+| PARTIAL | At least one completed and at least one skipped | WARNING | Generate / 0 |
+| SKIPPED | All four skipped | WARNING | Generate / 0 |
+| FAILED | A fatal analyzer exit or exception occurred | ERROR / exception | Suppress / 1 |
+
+Analysis and final pipeline completion logs include status, configured and outcome
+counts, analyzer names and analysis duration; pipeline completion also includes total
+duration. The final completion log is emitted only after reporting succeeds. A report
+failure still exits 1, including after partial analysis. These statuses describe
+analyzer execution, not collection coverage or analytical validity; collection
+metadata, source-health reporting and report arguments retain their existing behavior.
+
 ## Configuration and storage ownership (CO-004)
 
 | Entry point | What actually controls it |
