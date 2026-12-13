@@ -18,7 +18,7 @@ The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-00
 | --- | --- | --- |
 | RSS/Atom collection and normalization | Implemented and tested | `ingest/`; mocked XML/HTTP fixtures verify metadata and normalized records. Raw collection is append-only. |
 | Host-aware concurrent retrieval | Implemented and tested | Opt-in 2–16-worker retrieval, same-host serialization/cooldown, bounded ordered results and main-thread writes. Default remains sequential with one worker. |
-| Ingestion benchmarking and JSONL event integrity | Implemented and validated | Local HTTP/subprocess tests plus supplied independent Ubuntu controlled/live results at `4b6948d`. Zero invalid structured logs in both benchmark modes; raw export import remains pending. |
+| Ingestion benchmarking and JSONL event integrity | Implemented and validated | Local HTTP/subprocess tests plus supplied independent Ubuntu controlled/live results at `4b6948d`. Zero invalid structured logs in both benchmark modes; the raw exports accompany this change and the campaign audit is pending. |
 | Frequency drift, topic convergence, silence and tone shift | Implemented and tested | Four `analyze/` CLIs and deterministic end-to-end assertions. TF-IDF convergence and explicit tone lexicons. |
 | Weekly Markdown reports | Implemented and tested | Reporter independently calculates results from normalized JSONL. |
 | Total-outage publication stop and partial-run disclosure | Implemented and tested | Offline tests verify output preservation and failed versus valid empty feeds. |
@@ -232,12 +232,12 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 
 ### Configuration and deployment
 
-- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Initial and repeated VM summaries report 97.5% success. CO-SRC-001 identifies the initial invalid video feed; repeated per-run failure identities await raw export review. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
+- [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Initial and repeated VM summaries report 97.5% success. CO-SRC-001 identifies the initial invalid video feed; the twelve repeated live runs still await a per-run failure-identity audit. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
 - [chaos.yaml](config/chaos.yaml) contains paths, thresholds, retention and semantic settings, but is not a universal override. Runner arguments are fixed; scheduling settings are documentation-only.
 - DB defaults differ: helper `data/chaos_observatory.sqlite3`, importer `storage/chaos.db`, semantic configuration `data/chaos_observatory.db`. Schemas are not interchangeable without review. Importer defines `region` but omits it in INSERT; validate fidelity before using its output.
 - [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
 - [run_15min.sh](run_15min.sh) runs collection, normalization and frequency drift once. With `.venv` installed, use `BASE_DIR="$PWD" bash run_15min.sh` in Bash. Neither its name nor the runner docstring establishes a scheduler.
-- Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`; backup/restore remains unvalidated.
+- Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`. CO-DB-001 validates temporary SQLite backup/restore; production recovery and backup/restore of JSONL/report artifacts remain unvalidated.
 
 ## Repository structure
 
@@ -449,12 +449,13 @@ overlap/cooldown were not measured and are not reported as zero. Three live samp
 and no 16-worker trials limit extrapolation. The application default remains one.
 
 The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and
-rendered summaries preserve operator-supplied statistics. Raw VM JSON exports and
-twelve-run failure-identity verification remain pending; no claim is made that all
-twelve failures came from the initially unhealthy source. Independent Ubuntu
+rendered summaries preserve operator-supplied statistics. The raw Ubuntu exports
+are available for full campaign-schema validation and a failure-identity audit
+across the twelve live runs. Independent Ubuntu
 wheel-inclusive regression: 214 passed, zero skipped, one known UTC warning; Bandit:
 zero findings over 1,658 source lines. Engineering validation is complete under the
-allowed summary-evidence fallback. Deployment and integration still need approval.
+allowed summary-evidence fallback. CO-PERF-001 merged into main in `fe5ba4b`;
+production deployment still needs approval. CO-OBS-001 integration remains pending.
 
 The operator supplied these **single-run** Ubuntu VM observations at `3b43bad`:
 

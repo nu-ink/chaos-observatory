@@ -70,8 +70,9 @@ A separate case checks unchanged report arguments and collection-summary identit
 The existing source-health/replay tests continue to exercise the real analyzers and
 reporter with local fixtures. No live feeds or model downloads are required.
 
-Validation on December 13, 2026 (America/Chicago), Windows/Python **3.11.1**,
-on uncommitted `fix/co-obs-001-analysis-status` changes based on `fd69ed5`:
+Initial validation on December 13, 2026 (America/Chicago), Windows/Python **3.11.1**,
+on changes based on `fd69ed5`, subsequently committed as `4d16712` on
+`fix/co-obs-001-analysis-status`:
 
 | Check | Result |
 | --- | --- |
@@ -89,11 +90,61 @@ The standard isolated wheel SHA-256 is
 `160f1aa14b5d395d36e95adb9b8d465472b4774aec00009d6f7e6b4d6f8d2255`.
 The earlier offline-build wheel SHA-256 was
 `b42543086e54b329a641f24f063e26f4a4c641e85cff399eecf4d1b48e37fdc9`.
-Python 3.12 is not available in the local Windows environment, so this change has
-not been executed on 3.12. Syntax and standard-library APIs support both target
-versions, but historical 3.12 results do not validate this change. Run the existing
-3.11/3.12 CI matrix before merge. Inherited Ruff debt and CO-QUAL-005's previously
-reported 3.12 UTC warning remain separate.
+Python 3.12 was not available in that local Windows environment. The subsequent
+operator-reported pre-integration validation for `4d16712` records 228 passes on
+Windows, 228 passes with one existing warning on Ubuntu, 14 targeted passes on
+both platforms, passing GitHub Actions and all five pre-commit hooks. These are
+pre-integration results, separate from the resolved-merge checks below. Inherited
+Ruff debt and CO-QUAL-005's previously reported UTC warning remain separate.
+
+### Resolved integration candidate
+
+The uncommitted merge combines feature commit `4d16712` with `origin/main`
+`447fa18`. Backup branch `backup/co-obs-001-before-integration` retains `4d16712`.
+Fresh Windows validation used the existing `.venv311` (Python 3.11.1):
+
+| Check | Resolved-merge result |
+| --- | --- |
+| Targeted suites | 14 analysis-status + 1 SQLite recovery + 23 source-health tests passed (38 total, 3.13 s) |
+| Standard isolated wheel | Built in a fresh temporary directory with `pip wheel --no-deps` |
+| Full suite with the newly built wheel | 229 passed, 31.56 s; zero skips or warnings |
+| CI-equivalent focused Flake8 | All tracked Python files passed |
+| Pre-commit | Black, isort, Flake8, Bandit and detect-secrets all passed with explicit staged-file scope plus the feature's runner/status tests |
+
+The wheel SHA-256 is
+`e465de8375ff5ac803f98504bb9356ad587cefa987527ac3b81a82bad19635b9`.
+The first explicit hook run required formatting of the incoming SQLite recovery
+test; its AST is identical to `origin/main`, and the formatted test passed again
+(1 test, 0.24 s). The final hook run passed without modifying files. Bandit's
+configured `-ll` scope covers the three Python files in that hook invocation,
+not dependencies or an all-severity repository audit. Temporary process-local
+cache paths allowed the hooks to finish without changing their configuration.
+Application code and the analysis-status regression file are unchanged from
+`4d16712`; archived benchmark JSON is identical to `origin/main`. Ubuntu results
+above predate this integration; the resolved candidate was validated on Windows.
+The merge remains staged for review, without a merge commit or push.
+
+## SQLite recovery drill (CO-DB-001)
+
+Run `python -m pytest -q tests/test_sqlite_recovery.py`. The drill uses only temporary files and the real schema and DB wrapper. It checkpoints the schema, disables automatic checkpointing in the test connection, and commits a linked run, source, raw item, document and analysis result to the WAL (write-ahead log). Copying just the main file passes SQLite's integrity check but misses the document. The SQLite backup API captures it, and a restore to a third path preserves it even after deletion from the live test database. Verification checks integrity, foreign keys, exact counts and the document returned by a date/source/region query, as well as the raw and analysis result payloads.
+
+For a manual drill, identify the database used by the process being tested and practice on a nonproduction copy. The wrapper's default is `data/chaos_observatory.sqlite3`; do not assume the configured path or the checked-in `storage/chaos.db` is the active database. Use SQLite's online backup API, not a filesystem copy of the main database while it is open in WAL mode. Back up to a new file, restore from that snapshot to a second new file, and validate integrity, foreign keys, expected counts and known records before relying on the backup. Never restore over the live file for a drill. The regression does not verify operational scheduling, retention, production recovery, or the JSONL inputs and report artifacts used by the default pipeline.
+
+## Configuration audit (CO-004)
+
+The checked-in service template was copied to an isolated directory with a
+`.service` suffix and validated with systemd 257's `systemd-analyze --user verify --man=no`.
+Use an existing writable `XDG_RUNTIME_DIR` or provide a temporary one for the
+verifier. The unmodified unit failed with `Failed to resolve unit specifiers`;
+doubling the inline `date` format percent signs in a scratch copy removed that
+static error. No service was installed or started.
+
+Running only the extracted shell with a fixed UTC date, one temporary raw file,
+and stub stage commands confirmed that a nonzero collector exit stops publication;
+a zero exit calls standalone reporting with fixed paths and 7-day windows, then
+retention without `--apply`. This probe does not validate systemd's shell expansion,
+sandbox or production behavior. The existing offline pipeline tests cover the
+manual runner's real collector-to-reporter coverage handoff.
 
 ## Acceptance criteria
 
@@ -201,12 +252,13 @@ both modes. The 75% controlled success rate is intentional fixture failure cover
 the live rate is 97.5%. Live overlap/cooldown and controlled-equivalence are null
 (unmeasured/not applicable), never substituted with zero.
 
-The raw `ubuntu-controlled.json` and `ubuntu-live.json` exports are absent locally.
+The [controlled](docs/performance/evidence/ubuntu-controlled.json) and
+[live](docs/performance/evidence/ubuntu-live.json) raw Ubuntu exports are available.
 The [typed summary](docs/performance/evidence/ubuntu-acceptance-summary.json) and its
-Markdown tables are rendered from the supplied statistics with that limitation
-explicit. Draft 2020-12 schema and semantic checks pass for this summary envelope;
-full campaign-schema validation and twelve-run failure-identity verification await
-raw import. No new public requests were made for closure.
+Markdown tables were rendered earlier from the supplied statistics. The summary
+passes its Draft 2020-12 schema and semantic checks. Full campaign-schema
+validation and failure-identity verification across the twelve live runs remain
+pending. Closure used existing measurements.
 
 Fresh local closure on the same unchanged implementation (Python 3.11.1) passed
 **214 wheel-inclusive tests in 30.38 seconds**, with ten consecutive **147-test**
@@ -232,4 +284,4 @@ See [the complete provenance record](docs/performance/evidence/static-analysis-p
 The schema validator was installed only into an ignored temporary tooling target;
 application dependencies and Python source are unchanged. Engineering validation is
 complete on the supplied independent evidence and local checks; deployment/integration
-approval, raw archive import and source-health follow-up remain separate.
+approval, raw campaign validation and source-health follow-up remain separate.

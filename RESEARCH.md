@@ -103,9 +103,9 @@ buffer, summary and log violations. Its 75% success rate deliberately exercises
 failure scenarios; it is not a production reliability decline. Live success is 97.5%
 in every configuration. Live malformed records, summary/capacity/buffer violations
 are reported zero, with no early stop. Live overlap/cooldown were unmeasured and
-controlled-equivalence is inapplicable; those metrics remain null. The raw exports
-are absent, so per-run unsuccessful-source identities are not independently verified
-here and must not be inferred from equal aggregate rates.
+controlled-equivalence is inapplicable. Those metrics remain null. The raw exports
+are available for a per-run failure-identity audit. Equal aggregate success rates
+cannot establish which source failed in each run.
 
 Eight workers is the **preferred measured operational configuration**, superseding
 the earlier Windows-only four-worker trial guidance. It has the fastest medians in
@@ -118,9 +118,10 @@ Windows, initial single-run Ubuntu and final repeated Ubuntu measurements remain
 separate populations. Values preserve the supplied summary precision.
 
 The [typed evidence](docs/performance/evidence/ubuntu-acceptance-summary.json) passes
-its summary-specific Draft 2020-12 schema. Full raw campaign/schema and repeated
-failure-identity audit remain pending under the permitted summary fallback. Engineering
-validation is complete; production deployment/integration approval stays separate.
+its summary-specific Draft 2020-12 schema. Full raw campaign-schema validation
+and the audit of failure identities across the twelve live runs remain pending.
+Engineering validation used the permitted summary fallback. Production deployment
+and integration require separate approval.
 Default remains one. Publisher review is still required for operational changes. Future
 work may investigate streaming response-size limits, timing distribution by publisher,
 historical source-health tracking and cross-process throttling, each with separate

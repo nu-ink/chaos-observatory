@@ -13,13 +13,14 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 - **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.
 
-- [ ] **Audit the existing architecture and technical debt.** Trace stage inputs/outputs, configuration ownership, service entry points, and storage boundaries. Record findings and next decisions in [Architecture](ARCHITECTURE.md) and [Known Issues](KNOWN_ISSUES.md).
+- [x] **Audit pipeline configuration and storage boundaries (CO-004).** The [architecture audit](ARCHITECTURE.md#configuration-and-storage-ownership-co-004) traces stage inputs and outputs, effective settings, manual versus scheduled entry points and SQLite boundaries.
+- [ ] **Unify manual and scheduled pipeline orchestration (CO-004 follow-up).** Preserve defaults and dry-run retention; verify partial-coverage warnings and total-outage behavior for the scheduled path before deployment.
 - [x] **CO-E2E-001: Test end-to-end pipeline execution.** The offline fixture checks raw and normalized records, all four deterministic analyzers, and weekly report contents. See [Testing](TESTING.md).
-- [x] **CO-OBS-001: Correct aggregate analysis and pipeline completion status.** AnalysisSummary and outcome-aware logs distinguish successful, partial, skipped and failed analysis without changing nonfatal reporting or process exit codes. Local Python 3.11.1 validation: 14 new regressions, 23 source-health cases and 228 full-suite passes; focused Flake8 and standard isolated wheel build pass. Current Python 3.12 execution remains an integration validation gap documented in [Testing](TESTING.md#aggregate-analysis-status-regression-co-obs-001).
-- [ ] **Establish performance baselines.** Ingestion controlled/live baselines are established from local evidence and supplied independent Ubuntu summaries under CO-PERF-001. Raw campaign archive import and non-ingestion stage baselines remain open; compare like for like.
+- [x] **CO-OBS-001: Correct aggregate analysis and pipeline completion status.** Implemented in feature commit `4d16712`; integration into main remains pending review. AnalysisSummary and outcome-aware logs distinguish successful, partial, skipped and failed analysis without changing nonfatal reporting or process exit codes. Initial local validation: 14 new regressions, 23 source-health cases and 228 full-suite passes; focused Flake8 and standard isolated wheel build pass. Subsequent operator-reported pre-integration Windows/Ubuntu regressions, GitHub Actions and five hooks pass; retain the existing Ubuntu warning. See [Testing](TESTING.md#aggregate-analysis-status-regression-co-obs-001).
+- [ ] **Establish performance baselines.** Ingestion controlled/live baselines are established from local evidence and supplied independent Ubuntu summaries under CO-PERF-001. Raw campaign schema validation, per-run failure-identity verification and non-ingestion stage baselines remain open; compare like for like.
 - [ ] **Implement source health monitoring.** Separate fetch failures from valid empty feeds, stale data, parser warnings and recovered sources; verify alerts with offline fixtures. CO-ING-001 stops reports on total outages; CO-ING-002 discloses partial coverage for the current run. Historical coverage, staleness tracking, recovery and alerting remain open.
 - [ ] **Validate normalization and deduplication.** Define stable article identity and timestamp rules, test reruns and duplicate source entries, and verify the effect on analyzer counts. CO-DATA-001 covers same-day exact source/URL replays in normalized output; broader identity and timestamp rules remain open.
-- [ ] **Implement database backup and recovery testing.** Restore to a new temporary database, check integrity and row counts, and run representative queries before considering recovery verified.
+- [x] **Implement database backup and recovery testing (CO-DB-001).** The offline SQLite drill restores to a separate path and verifies committed WAL rows, integrity, foreign keys, counts and a representative query. Automated backup scheduling and a recovery drill for JSONL files and other artifacts are not covered.
 
 ## CO-PERF-001 — integration gates
 
@@ -35,14 +36,15 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 - [x] Verify the measured operational candidate from supplied evidence: eight workers, 53.591% live median improvement, observed peak RSS 476.5 MiB, consistent 97.5% live success, controlled equivalence/integrity and zero invalid logs in both modes.
 - [x] Complete equivalent-scope Ruff provenance: Unix expanded baseline 33 → final 32, no new findings; retain inherited debt.
 - [x] Validate typed summary evidence under the explicitly allowed raw-unavailable fallback and complete fresh local closure checks.
-- [ ] Import raw VM campaign JSON, validate it against the full campaign schema, and verify unsuccessful-feed identities across all twelve live runs. Do not rerun public campaigns merely for archival closure.
-- [ ] Review deployment settings and integration into main. The application default remains 1; no merge or default change is authorized by the implementation work.
+- [ ] Validate the archived raw Ubuntu JSON against the full campaign schema and verify unsuccessful-feed identities across all twelve live runs. Do not rerun public campaigns merely for archival closure.
+- [x] Integrate CO-PERF-001 into main (`fe5ba4b`, December 12, 2026). This is separate from the pending CO-OBS-001 integration.
+- [ ] Review production deployment settings and approval. The application default remains 1; the CO-PERF-001 merge did not change that default or approve deployment.
 
 **CO-PERF-001 engineering validation is complete** using the supplied independent
 measured summaries and fresh local checks. Eight workers is preferred operationally;
-one remains the application default/fallback. Raw export and failure-identity audit
-are explicit follow-ups. Production deployment and final integration approval are
-separate, not marked complete by engineering closure.
+one remains the application default/fallback. The raw exports are available.
+Campaign schema validation, the failure-identity audit and production deployment
+approval remain open. CO-PERF-001 is integrated into main; CO-OBS-001 is not yet merged.
 
 ## P2 — Research validation
 

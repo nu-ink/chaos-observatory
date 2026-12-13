@@ -39,9 +39,10 @@ not the fixture server or benchmark parent.
 The final independent campaign at `4b6948d` is now supplied as measured summaries:
 20 controlled measured runs + four warm-ups and 12 live measured runs. See the
 [typed evidence](../docs/performance/evidence/ubuntu-acceptance-summary.json).
-Raw exports and repeated failure identities still await import; do not rerun public
-requests merely to populate those files. Commands below are retained for future
-operator-authorized campaigns, not an outstanding engineering benchmark requirement.
+The raw exports are available for campaign-schema validation and a
+failure-identity audit across the twelve live runs. Use the existing exports for
+that review. The commands below are retained for future operator-authorized
+campaigns.
 
 Review publisher policies before invoking this command. Sixty seconds between runs
 matches the initial campaign; it does not prove compliance with every publisher's

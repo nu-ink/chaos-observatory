@@ -1,8 +1,9 @@
 # Independent Ubuntu controlled summary
 
 Provenance: operator-supplied measured summary for `4b6948d5ad7c7165471ac2d257871855039a9406`.
-Rendered locally; the raw `ubuntu-controlled.json` campaign is unavailable and its
-import/schema verification remains pending. This file does not replace raw evidence.
+Rendered locally from operator-supplied statistics. The
+[raw controlled export](ubuntu-controlled.json) is available. Full campaign-schema
+validation remains pending.
 Environment: Ubuntu VMware, Python 3.12.16, 2 vCPUs, approximately 15 GiB RAM.
 Seed 20261211; five measured trials plus one warm-up per configuration.
 
