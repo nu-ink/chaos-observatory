@@ -72,7 +72,7 @@ flowchart TD
 | --- | --- |
 | Collection: [sources.yaml](ingest/sources.yaml), [rss_collector.py](ingest/rss_collector.py), [scheduler.py](ingest/scheduler.py) | Indexed feed jobs → sequential or hostname-aware retrieval → ordered main-thread validation, JSONL and `CollectionSummary`. HTTP errors and invalid empty responses fail attempts. Usable bozo entries may succeed; valid empty feeds succeed. No successful feeds/no attempts yields nonzero status. |
 | ETL: [normalize.py](ingest/normalize.py) | Raw source/day files → common source, region, category, URL, publication, title and body fields. Rewrites matching normalized files. Invalid JSON can fail the stage. No global canonical deduplication or guaranteed UTC timestamp conversion. |
-| Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. Analyzer exit `2` means incomplete/insufficient data and continues. Other analysis errors and ingestion, normalization or reporting failures stop the cycle. Runner arguments fix paths/report windows. |
+| Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. AnalysisSummary distinguishes SUCCESS, PARTIAL, SKIPPED and FAILED with counts, analyzer names and duration. Analyzer exit `2` warns and continues; PARTIAL/SKIPPED aggregate completion logs use WARNING and still generate a report with pipeline exit 0. Fatal analysis errors and ingestion, normalization or reporting failures stop the cycle with exit 1. Runner arguments fix paths/report windows. |
 | Analysis: [frequency_drift.py](analyze/frequency_drift.py), [topic_convergence.py](analyze/topic_convergence.py), [silence_detection.py](analyze/silence_detection.py), [sentiment_shift.py](analyze/sentiment_shift.py) | Normalized windows → explainable JSON on stdout and optional Markdown. Minimum document/group thresholds can prevent results. Silence can reflect collection gaps. |
 | Reporting: [weekly_report.py](report/weekly_report.py) | Normalized JSONL and optional in-memory collection summary → `reports/YYYY-MM-DD/weekly_report.md`. Reporter derives its own counts, drift, silence and tone results; it does not consume analyzer JSON outputs. |
 | Optional SQL: [db.py](storage/db.py), [schema.sql](storage/schema.sql), [import_normalized_to_db.py](scripts/import_normalized_to_db.py) | Full helper supports runs, sources, raw items, documents, results and optional FTS5. Importer instead creates a simpler `documents` table and skips invalid JSON lines. Not a full-schema migration or automatic stage. SQL/filesystem errors can fail these workflows. |
@@ -148,6 +148,12 @@ python run_pipeline.py
 ```
 
 Runs once with seven-day current/baseline report windows. Initial datasets may be insufficient for analyzers. It does not launch health checks, SQLite import, ML or retention.
+
+CO-OBS-001 resolves misleading aggregate success messages: an exit-0 pipeline can
+have PARTIAL or SKIPPED analysis, reported at WARNING level with skipped analyzer
+names. SUCCESS requires all four analyzers to complete. A report is still generated
+for nonfatal analysis outcomes; source-health metadata and report arguments are
+preserved. See the [offline status regressions](TESTING.md#aggregate-analysis-status-regression-co-obs-001).
 
 Optional lock with an explicit local path, from the checkout on either shell:
 

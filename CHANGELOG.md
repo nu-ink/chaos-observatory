@@ -2,6 +2,11 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-13
+
+- CO-OBS-001: replace unconditional aggregate analysis/pipeline success messages with AnalysisSummary and SUCCESS/PARTIAL/SKIPPED/FAILED logging, including analyzer counts, names and execution duration. Exit 2 keeps its warning and continues to reporting; fatal exits retain RuntimeError/fail-fast behavior and unexpected exceptions propagate. Nonfatal process exits remain 0; fatal analysis/report failures remain 1. Report arguments, collection metadata and source-health behavior are preserved.
+- Local Windows/Python 3.11.1 validation on uncommitted changes based on `fd69ed5`: 14 new regressions, 23 source-health tests and the full 228-test wheel-inclusive suite pass, with zero skips/warnings; CI-equivalent focused Flake8 passes. The new tests reproduced 11 failures before implementation. Standard wheel isolation initially failed with restricted network access, then passed when build-dependency access was available; offline construction also passed. Python 3.12 execution remains an integration gap. See [Testing](TESTING.md#aggregate-analysis-status-regression-co-obs-001) for the intermediate test correction and validation limitations.
+
 ## 2026-12-12
 
 - CO-PERF-001 engineering acceptance: incorporate operator-supplied Ubuntu/Python 3.12.16 evidence for `4b6948d` (32 measured runs, four warm-ups; controlled/live medians at eight workers 1.231/24.915 seconds; zero invalid structured records in both modes). Prefer eight workers operationally while retaining default one. Independent wheel-inclusive regression: 214 passed, one existing UTC warning; security: zero findings over 1,658 lines. Raw campaign import and twelve-run failure identities remain explicit follow-ups; deployment and integration require separate approval.

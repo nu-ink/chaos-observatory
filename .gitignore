@@ -28,3 +28,7 @@ bandit-report.json
 /build/
 /dist/
 *.whl
+
+# Python virtual environments
+.venv*/
+venv/
