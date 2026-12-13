@@ -16,6 +16,33 @@ Experimental ML methods are for monitoring and human review, not prediction. The
 - Document the claim, metric, baseline, result and limitation for every run. A dry run, successful import or synthetic test proves code behavior only, not real-world accuracy.
 - Require held-out evidence and human review before promoting any experiment to the main pipeline. See [Roadmap](ROADMAP.md).
 
+## Analytical corpus integrity (CO-DATA-002)
+
+The operator reports an independent Ubuntu audit of 6,841 documents: 3,744 with
+potential contamination, including 3,499 with HTML tags, 1,993 with entities, 2,718
+with embedded URLs, 2,628 with attributes, 763 with tracking parameters, 800 with
+privacy boilerplate and 853 with empty bodies. Categories overlap. These are supplied
+audit observations, not independently reproduced results or counts of repaired rows.
+
+The prior normalizer copied content into analytical body text; the reporter and
+four deterministic analyzers consume title/body fields. Version-2 normalization
+changes corpus preparation, without changing formulas, tokenizers or models. In a
+controlled podcast example, each of `href`, `noreferrer`, `noopener` and `nbsp`
+occurred once before cleaning and zero times after, while `podcast` and `guest`
+remained once. Full pipeline fixtures verify this behavior with both ingestion modes.
+This demonstrates artifact removal, not a validated improvement in analytical accuracy.
+
+Future comparisons must use the same raw snapshot, exact identity/deduplication
+rules, date windows and normalization version for current and baseline partitions.
+Audit meaningful-text loss, multilingual retention, footer false positives and
+missing versus cleaned-empty bodies by source. Keep reconstruction and cross-day
+deduplication separate. Existing operational outputs and archived CO-PERF-001 hashes
+retain their historical meaning; the new corpus version must not replace that evidence.
+Synthetic normalization overhead and an isolated replay procedure are recorded in
+[Testing](TESTING.md#analytical-text-regressions-co-data-002). The supplied 6,841-document
+corpus has not been reprocessed for this change; real-world improvement percentages,
+production throughput and accuracy remain unvalidated.
+
 ## Ingestion performance study (CO-PERF-001)
 
 The sequential collector combines HTTP wait time, parsing and intentional per-feed

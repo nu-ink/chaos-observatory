@@ -71,7 +71,7 @@ flowchart TD
 | Layer and component-to-source mapping | Inputs, outputs, responsibilities and failure behavior |
 | --- | --- |
 | Collection: [sources.yaml](ingest/sources.yaml), [rss_collector.py](ingest/rss_collector.py), [scheduler.py](ingest/scheduler.py) | Indexed feed jobs → sequential or hostname-aware retrieval → ordered main-thread validation, JSONL and `CollectionSummary`. HTTP errors and invalid empty responses fail attempts. Usable bozo entries may succeed; valid empty feeds succeed. No successful feeds/no attempts yields nonzero status. |
-| ETL: [normalize.py](ingest/normalize.py) | Raw source/day files → common source, region, category, URL, publication, title and body fields. Rewrites matching normalized files. Invalid JSON can fail the stage. No global canonical deduplication or guaranteed UTC timestamp conversion. |
+| ETL: [normalize.py](ingest/normalize.py) | Raw source/day files → metadata plus version-2 cleaned analytical title/body fields. Original summary and identity metadata are preserved; changed titles retain `original_title`. Rewrites matching normalized files. Invalid JSON can fail the stage. Exact source/URL deduplication remains per file; no cross-day deduplication or guaranteed UTC timestamp conversion. |
 | Orchestration: [run_pipeline.py](run_pipeline.py) | Collect → normalize today's UTC partition → four analyzers → report. AnalysisSummary distinguishes SUCCESS, PARTIAL, SKIPPED and FAILED with counts, analyzer names and duration. Analyzer exit `2` warns and continues; PARTIAL/SKIPPED aggregate completion logs use WARNING and still generate a report with pipeline exit 0. Fatal analysis errors and ingestion, normalization or reporting failures stop the cycle with exit 1. Runner arguments fix paths/report windows. |
 | Analysis: [frequency_drift.py](analyze/frequency_drift.py), [topic_convergence.py](analyze/topic_convergence.py), [silence_detection.py](analyze/silence_detection.py), [sentiment_shift.py](analyze/sentiment_shift.py) | Normalized windows → explainable JSON on stdout and optional Markdown. Minimum document/group thresholds can prevent results. Silence can reflect collection gaps. |
 | Reporting: [weekly_report.py](report/weekly_report.py) | Normalized JSONL and optional in-memory collection summary → `reports/YYYY-MM-DD/weekly_report.md`. Reporter derives its own counts, drift, silence and tone results; it does not consume analyzer JSON outputs. |
@@ -238,6 +238,19 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 - [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
 - [run_15min.sh](run_15min.sh) runs collection, normalization and frequency drift once. With `.venv` installed, use `BASE_DIR="$PWD" bash run_15min.sh` in Bash. Neither its name nor the runner docstring establishes a scheduler.
 - Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`. CO-DB-001 validates temporary SQLite backup/restore; production recovery and backup/restore of JSONL/report artifacts remain unvalidated.
+
+### Analytical text normalization
+
+CO-DATA-002 uses [text_cleaning.py](ingest/text_cleaning.py) to extract readable
+HTML text, decode entities at most twice, remove HTTP(S) URLs, normalize NFC and
+whitespace, and remove two narrowly specified footer forms. `body_text` and its
+`text` alias agree; `summary`, document/feed URLs and source/date metadata retain
+their original values. Every output row has `normalization_version: 2` and body
+quality indicators; a body emptied by cleaning does not remove its document.
+See the [contract and limitations](ARCHITECTURE.md#analytical-text-normalization-co-data-002)
+and [isolated historical replay procedure](TESTING.md#historical-corpus-replay).
+Existing normalized data is not migrated automatically. Synthetic regressions
+demonstrate token cleanup, not improved real-world analytical accuracy.
 
 ## Repository structure
 

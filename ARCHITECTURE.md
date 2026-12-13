@@ -30,6 +30,79 @@ Public RSS / Atom
 - [The systemd file](systemd/chaos-observatory.service.ini) is a separate oneshot template with inline commands, not a timer or a wrapper around `run_pipeline.py`. Verify which entry point is in use before changing deployment behavior.
 - External feed contents are untrusted data. Keep deterministic tests isolated from live feeds and use temporary storage. A fetch failure must not be interpreted as proof that a real-world signal went silent.
 
+## Analytical text normalization (CO-DATA-002)
+
+The raw collector remains unchanged. `normalize_row()` selects the first nonempty
+string from the body-field precedence (`body_text`, `text`, `content`, nested item
+content, collector-preserved raw Atom content, summary). Known feedparser content
+lists contribute string `value` segments of type text/plain, text/html or
+application/xhtml+xml, joined in order; unsupported segments are skipped.
+Unexpected objects are skipped rather than converted
+to Python representations. `summary` retains its existing original value and
+precedence. `ingest/text_cleaning.py` uses only the standard library and performs
+no network access.
+
+HTMLParser extracts text with spaces at inline boundaries and single newlines at
+paragraph, list and other block boundaries. Script, style, template and comment
+contents are excluded, including unclosed hidden sections/comments. Recognized
+HTML and paired custom tags lose their attributes; anchor display text survives.
+CDATA wrappers are unpacked. Unknown marked declarations are retained as literal
+text without allowing HTMLParser's malformed-declaration assertion to abort the row.
+Unknown unpaired angle-bracket text and ambiguous attribute-free comparisons are
+retained conservatively. NFC preserves accents and multilingual characters; repeated
+horizontal whitespace, blank lines and spacing before closing punctuation collapse.
+
+At most two `html.unescape` passes support ordinary and double-encoded feeds;
+the parser does not perform a third implicit decode. Escaped recognizable HTML is
+treated as markup, even in literal code examples. Deeper encodings may remain
+encoded and are outside the idempotence guarantee. Plain/HTML/escaped fixtures
+within the supported contract produce stable cleaned text on repeated cleaning.
+Ambiguous mathematical expressions using HTML-tag-shaped angle brackets cannot
+always be distinguished from actual markup. This is not a browser HTML sanitizer.
+
+HTTP(S) URLs, including tracking parameters, are removed from analytical title/body
+text, preserving surrounding punctuation and anchor labels. URL detection is lexical:
+it does not fetch links, resolve redirects or implement a general URI grammar.
+Document URL, feed URL, timestamps, source identifiers/labels, region and category
+are unchanged. Titles use the same extraction but disable footer removal. A changed
+title retains `original_title`; unchanged titles do not duplicate that field.
+
+Exactly two body-footer removal rules apply to complete lines:
+
+1. Two or more distinct labels from Privacy Policy, Terms of Service, Cookie Policy
+   and California Privacy Notice, separated by `|` or `·`, each also encountered as
+   an actual HTML anchor in the fragment.
+2. `See Privacy Policy at URL and California Privacy Notice at URL.` with exactly
+   two visible HTTP(S) URLs; label matching is case-insensitive and the final period
+   is optional.
+
+These rules retain isolated privacy headings/links and ordinary discussion of
+privacy, subscriptions or advertising. Layouts outside these forms remain; there is
+no publisher-wide boilerplate classifier or keyword blacklist.
+
+Every normalized row adds `normalization_version: 2` and `normalization_quality`:
+
+| Indicator | Meaning |
+| --- | --- |
+| `original_body_missing` | No usable string body was selected, or the selected string contained only whitespace |
+| `html_encountered` | Recognized markup/comments or a marked declaration was encountered after bounded entity decoding |
+| `embedded_url_encountered` | A lexical HTTP(S) URL occurred in decoded input, including attributes/hidden content |
+| `boilerplate_removed` | At least one complete line matched a documented footer rule |
+| `empty_body_after_cleaning` | Extracted body is empty, including originally missing bodies |
+
+Missing bodies retain the previous `None` body/text contract. A selected whitespace
+or nonempty contaminated body can clean to `""`; the flags distinguish missing from
+cleaned-empty content. `text` remains identical to `body_text`. No extra copy of a
+large original body is added. Metadata has no generated timestamp. Legacy rows
+without a version remain unversioned; downstream loaders continue accepting them.
+Do not mix versions when attributing frequency changes to real-world behavior.
+
+JSONL processing remains row-at-a-time, with the existing per-file exact source/URL
+identity set for deduplication. First-row precedence and document order are unchanged;
+cleaned-empty and title-only documents are retained. Same raw input produces identical
+output bytes. Historical reconstruction, corpus-wide validation, cross-day identity
+and deployment replacement remain separate work; see [Testing](TESTING.md#historical-corpus-replay).
+
 ## Aggregate analysis status (CO-OBS-001)
 
 `run_analysis()` returns a standard-library `AnalysisSummary` for nonfatal outcomes:
