@@ -8,6 +8,26 @@ The current default is a local Python batch pipeline with JSONL storage and Mark
 
 [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Known issues](KNOWN_ISSUES.md) · [Changelog](CHANGELOG.md) · [Testing](TESTING.md) · [Research](RESEARCH.md)
 
+[The Scout](docs/scout/ARCHITECTURE.md) is the independent CO-SRC-002 source-research
+subsystem. It discovers explicitly approved RSS/Atom candidates, stores technical
+history in its own SQLite database, applies explainable scoring and longitudinal
+probation, and produces proposals for [human source governance](SOURCE_GOVERNANCE.md).
+It never edits the production feed registry or runs inside `run_pipeline.py`.
+Live access requires `--allow-live`; offline fixture evidence cannot qualify a source
+for admission. See [operations and the offline demo](docs/scout/OPERATIONS.md).
+
+```bash
+python -m chaos_observatory.scout --help
+python -m chaos_observatory.scout demo
+```
+
+Demo writes a separate temporary workspace and prints its artifact paths. Normal
+Scout storage is `data/scout/` and `reports/scout/` under its explicit workspace;
+installed defaults use `~/.chaos-observatory`. CLI commands include discover,
+validate, evaluate, probation, recommend, vacancies, report, export, status and run,
+plus explicit human review/classification. Real-world discovery and fourteen-day
+probation validation remain pending. CO-DATA-002's independent branch is not included.
+
 The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-001 updates now cover the ingestion implementation, logging fix and benchmark framework; see the [current performance report](docs/performance/CO-PERF-001.md). Historical measurements below retain their original scope. Source code takes precedence where older documentation differs.
 
 ## Current build status
@@ -23,6 +43,7 @@ The original assessment used checkout `a44fa41` on December 10, 2026. CO-PERF-00
 | Weekly Markdown reports | Implemented and tested | Reporter independently calculates results from normalized JSONL. |
 | Total-outage publication stop and partial-run disclosure | Implemented and tested | Offline tests verify output preservation and failed versus valid empty feeds. |
 | Historical source-health monitoring | In development | Current-run summaries exist; historical coverage, staleness, recovery and alerting remain open. |
+| The Scout source research and governance | Locally validated | Independent discovery, validation, explainable scoring, probation and human-review proposals; 142 Scout tests and installed-wheel execution pass. Real live discovery and fourteen-day qualification remain pending. |
 | SQLite persistence/document-window queries | Implemented and tested | DB helper/schema and bounded, parameterized query tests; separate from runner. |
 | JSONL-to-SQLite import | Implemented | Separate script/simplified schema; full metadata fidelity and idempotency need validation. |
 | Health checks and retention planning | Implemented | Separate CLIs; health has isolated regressions. Retention defaults to dry-run; recovery is unverified. |

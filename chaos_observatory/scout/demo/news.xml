@@ -1,0 +1,12 @@
+<?xml version="1.0"?><rss version="2.0"><channel>
+<title>Synthetic News</title><link>https://publisher.fixture.invalid/</link>
+<description>Offline research fixture</description><language>en</language>
+<item><guid>fixture-news-1</guid><title>Fixture dispatch</title>
+<link>https://articles.fixture.invalid/news/1?edition=morning</link>
+<pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+<description><![CDATA[<p>Readable fixture evidence and international discussion.</p>]]></description></item>
+<item><guid>fixture-news-2</guid><title>Second dispatch</title>
+<pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate><description>Distinct observations.</description></item>
+<item><guid>fixture-news-3</guid><title>Third dispatch</title>
+<pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate><description>More distinct observations.</description></item>
+</channel></rss>

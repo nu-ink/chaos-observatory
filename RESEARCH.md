@@ -11,6 +11,26 @@ Experimental ML methods are for monitoring and human review, not prediction. The
 
 ## Evaluation protocol
 
+The Scout (CO-SRC-002) adds a separate source-selection research layer. Its
+[scoring definitions](docs/scout/SCORING.md) quantify technical measurements and
+explicit coverage objectives, with unknown evidence retained as unknown. Registry
+source counts are separate from any supplied document/token-volume measurements.
+Domain membership does not prove ownership or editorial independence; full-content
+overlap is an indicator of possible duplication/syndication, not a credibility score.
+
+Source selection can introduce geographic, language, topic, availability and publisher
+concentration bias. Human classifications require provenance and must be reviewed
+against the research objective; optimizing a quota does not establish representativeness
+of a wider population. Retain rejected/missing evidence, human exceptions and old
+source observations so coverage changes do not silently rewrite the historical corpus.
+Candidate approval and production registry admission remain separate decisions.
+
+Regression tests use simulated histories and explicit synthetic publishers. They do
+not validate real-world source quality, classification accuracy, live throughput or
+fourteen-day probation. No live discovery campaign was executed. CO-DATA-002 remains
+an independent development effort; Scout's broad contamination proxy is not its
+text-normalization implementation.
+
 - Freeze the dataset, source list, date windows, model version, thresholds and seed where applicable. Use chronological holdouts and keep duplicate or syndicated stories together to avoid leakage.
 - Compare on the same input and alert budget. Record exclusions, data volume, latency and resource cost along with accuracy metrics. Evaluate source-outage artifacts separately from real shifts.
 - Document the claim, metric, baseline, result and limitation for every run. A dry run, successful import or synthetic test proves code behavior only, not real-world accuracy.

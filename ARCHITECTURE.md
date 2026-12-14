@@ -26,6 +26,21 @@ Public RSS / Atom
 
 ## Runtime boundaries
 
+The Scout (CO-SRC-002) is an independent entry point under
+`chaos_observatory/scout/`. Its CLI coordinates approved seed/OPML discovery,
+public-destination-pinned retrieval, feed validation, exact-fingerprint overlap,
+coverage/scoring, longitudinal probation and human-reviewed vacancies. It has its
+own versioned SQLite registry, operational/report directories and nonoverlap lock.
+Production source YAML is read-only. Scout failures do not call or gate the normal
+pipeline. Candidate approval never enables a production feed.
+
+See the [Scout architecture diagram](docs/scout/ARCHITECTURE.md),
+[component mathematics](docs/scout/SCORING.md), [operations](docs/scout/OPERATIONS.md)
+and [source governance](SOURCE_GOVERNANCE.md). Existing feedparser/PyYAML/filelock are
+reused; defusedxml is added for hardened untrusted feed/OPML parsing. No CO-DATA-002
+code is copied or imported, and production ingestion/scheduling/storage schemas are
+unchanged. The optional systemd Scout templates are examples, not installed services.
+
 - [The main runner](run_pipeline.py) calls ingest, normalization, all four analyzers and reporting in order. It passes the collector’s in-memory summary to the weekly reporter so a partial outage is disclosed for that UTC run date. It treats analyzer exit 2 as incomplete; ingest, normalization and reporting errors fail the cycle. It does not automatically import to SQLite or run ML.
 - [The systemd file](systemd/chaos-observatory.service.ini) is a separate oneshot template with inline commands, not a timer or a wrapper around `run_pipeline.py`. Verify which entry point is in use before changing deployment behavior.
 - External feed contents are untrusted data. Keep deterministic tests isolated from live feeds and use temporary storage. A fetch failure must not be interpreted as proof that a real-world signal went silent.

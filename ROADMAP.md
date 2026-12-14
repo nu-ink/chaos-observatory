@@ -11,6 +11,10 @@ Priority order: P0 unblocks reliable validation; P1 strengthens the core pipelin
 
 ## P1 — Core reliability and operations
 
+- [x] **CO-SRC-002: Complete local Scout v1.0 engineering validation.** Independent discovery, bounded public-only retrieval, dedicated SQLite histories, evidence-aware scoring, probation, explicit human admission and replacement vacancies are implemented. Windows validation: 142 Scout tests and all 371 regressions pass with a fresh isolated wheel; all five hooks pass. Synthetic 40–1,000-candidate trials are recorded in [validation evidence](docs/scout/VALIDATION.md). Python 3.12 CI and field qualification remain separate gates.
+- [ ] **CO-SRC-002: Validate live source research and probation.** Review real publisher terms/seed approvals, classifications and coverage objectives, then observe at least fourteen days of independent retrieval evidence. Offline fixtures cannot complete this gate. Production registry changes require separate human review.
+- [ ] **Scout expansion follow-ups.** Review long-term history archival, larger registry memory use, cohort/campaign budgets and independently validated source-selection bias before scaling operational coverage. Semantic/near-duplicate matching and automatic production admission are not implemented.
+
 - **CO-PKG-001: Repair package discovery.** Explicit package discovery, editable install, wheel build and artifact checks are implemented. See [testing](TESTING.md) for the matrix verification.
 
 - [x] **Audit pipeline configuration and storage boundaries (CO-004).** The [architecture audit](ARCHITECTURE.md#configuration-and-storage-ownership-co-004) traces stage inputs and outputs, effective settings, manual versus scheduled entry points and SQLite boundaries.

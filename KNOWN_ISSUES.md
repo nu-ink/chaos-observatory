@@ -19,3 +19,11 @@ This is a public register of verified defects and technical debt. Keep sensitive
 | CO-QUAL-005 | P3 | Open | `ml/ml_sentiment_shift.py` still calls `datetime.utcnow()` at fallback publication/report paths (lines 212, 249 and 515 at `3b43bad`). The final independent Python 3.12.16 suite reports this one warning alongside 214 passes. | Replace with timezone-aware UTC handling in a separate change and verify timestamp compatibility. Local Python 3.11 runs do not clear the 3.12 warning. |
 
 When closing an issue, record the commit and validation result rather than silently removing the entry.
+
+The Scout's implemented boundaries are documented under
+[CO-SRC-002](docs/scout/ARCHITECTURE.md): exact fingerprints do not establish semantic
+or editorial independence; unknown geographic/ownership metadata remains unknown;
+local SQLite history has no distributed coordination or archival policy. Simulated
+observations cannot satisfy real probation or approval. Live discovery, publisher-term
+review, fourteen-day observation and production qualification remain separate
+[roadmap gates](ROADMAP.md), not completed field validation.

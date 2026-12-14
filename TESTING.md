@@ -4,6 +4,61 @@ Use an isolated checkout and temporary runtime data. The package declares Python
 
 ## Local regression suite
 
+### The Scout v1.0 (CO-SRC-002)
+
+Scout starts from main `12c3bc7`, independently of CO-DATA-002. The actual base suite
+passes 229 tests. A first in-checkout wheel build accidentally retained an old ignored
+`build/lib/ingest/text_cleaning.py` from the independent branch; baseline tests passed
+but that artifact was not a clean base wheel. Rebuilding from an isolated `git archive`
+HEAD snapshot excludes both Scout and CO-DATA-002 and passes **229 tests in 31.08 s**,
+zero skips/warnings. Final builds use a fresh source snapshot, and packaging now
+asserts that wheel Python members exactly match source Python files.
+
+Run the new offline tests with a fresh wheel available:
+
+```powershell
+$env:CHAOS_TEST_WHEEL_DIR = 'C:/path/to/fresh-wheel-directory'
+.venv311/Scripts/python.exe -m pytest tests/scout -q
+.venv311/Scripts/python.exe -m pytest -q -rs
+```
+
+Without a wheel directory, the installed-wheel Scout test and existing packaging
+artifact test intentionally skip; the final engineering run must supply it and have
+no such skips. Scout fixtures disable socket connections and DNS, inject clocks and
+HTTP outcomes, and never depend on publisher availability. Installed-wheel tests
+run outside the source checkout, verify module origin and packaged defaults, and
+execute the offline demo with sockets disabled.
+
+Coverage includes public-destination/DNS pinning and redirects, TLS hostname setup,
+response compression/size limits, budgets, retries, cooldown, robots/429, RSS/Atom/RDF,
+valid empty and malformed feeds, identifiers, exact overlap and multiple discovery
+origins. Further tests cover score boundaries/unknown evidence, concentration units,
+real elapsed observation gates, same-day success spam, stale-score invalidation,
+human approval, retirement exceptions, rollback, interrupted campaigns, idempotence,
+read-only reporting, redaction and production path protection.
+
+Initial hooks exposed style errors and Bandit B314 for the stdlib XML parser path.
+The parser was replaced with defusedxml with DTD/entity/external processing forbidden,
+and declared in pyproject/requirements/CI. No security suppression was added. Existing
+feedparser/PyYAML/filelock dependencies are now declared for installed Scout use.
+All new/untracked files must be included in quality checks before review.
+
+Reproduce scaling with `python -m benchmarks.run_scout_benchmark`; see
+[methodology and operational limits](docs/scout/OPERATIONS.md#validation-and-scaling)
+and [measured trial data](docs/scout/benchmark-results.json). Synthetic time/heap/DB
+results do not measure live-network throughput or validate actual probation. The
+existing Python 3.11/3.12 CI matrix remains the cross-version gate; local Windows
+results do not clear the inherited Python 3.12 UTC warning.
+
+Final local Scout validation on uncommitted changes at base `12c3bc7`, using
+Windows `.venv311` / Python 3.11.1: **142 Scout tests passed in 4.00 s; 371 full-suite
+tests passed in 34.94 s; zero skips or warnings**. The freshly isolated wheel includes
+Scout modules/defaults/demo resources and excludes CO-DATA-002's unmerged cleaner.
+The installed-wheel test executes outside the checkout with DNS/sockets disabled.
+All five configured hooks and CI-equivalent Flake8 (tracked plus new Python files)
+pass. [Validation evidence](docs/scout/VALIDATION.md) retains packaging and benchmark
+details, limitations and the complete change inventory.
+
 From the repository root:
 
 ```bash

@@ -1,0 +1,13 @@
+# Offline demonstration only. .invalid is reserved and must never be used live.
+# Approval here authorizes a seed, not production feed admission.
+seeds:
+  - url: https://publisher.fixture.invalid/
+    kind: page
+    approved: true
+    classifications:
+      region:
+        value: fixture-region
+        provenance: synthetic demo fixture, not an observed geographic attribution
+      category:
+        value: fixture-topic
+        provenance: synthetic demo fixture, not a live publisher classification

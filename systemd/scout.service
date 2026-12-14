@@ -1,0 +1,22 @@
+# Reviewed example only; not installed or enabled by development.
+[Unit]
+Description=Chaos Observatory Scout bounded source-research campaign
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=chaos-scout
+Group=chaos-scout
+WorkingDirectory=/opt/chaos-observatory
+ExecStart=/opt/chaos-observatory/.venv/bin/python -m chaos_observatory.scout run --config /etc/chaos/scout.yaml --workspace /var/lib/chaos-scout --source-registry /opt/chaos-observatory/ingest/sources.yaml --seed-file /etc/chaos/reviewed-scout-seeds.yaml --allow-live
+TimeoutStartSec=45min
+RuntimeMaxSec=45min
+KillMode=control-group
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/chaos-scout
+StandardOutput=journal
+StandardError=journal

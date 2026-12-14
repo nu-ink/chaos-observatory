@@ -36,7 +36,7 @@ jobs:
         run: |
           # The offline suite does not download models or connect to PostgreSQL.
           python -m pip install 'pytest>=8' 'flake8>=7,<8' \
-            requests feedparser PyYAML python-dateutil filelock \
+            requests feedparser defusedxml PyYAML python-dateutil filelock \
             numpy pandas scipy scikit-learn faiss-cpu ruptures \
             SQLAlchemy vaderSentiment textblob regex
       - name: Verify editable install and build the wheel

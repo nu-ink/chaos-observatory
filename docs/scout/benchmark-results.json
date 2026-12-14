@@ -1,0 +1,268 @@
+{
+  "configuration_version": 1,
+  "environment": {
+    "logical_processors": 20,
+    "python": "3.11.1",
+    "release": "10",
+    "system": "Windows"
+  },
+  "fixture_clock_utc": "2026-12-15T00:00:00+00:00",
+  "memory_measurement": "tracemalloc peak Python allocations, not process RSS",
+  "repetitions": 3,
+  "results": [
+    {
+      "candidates": 40,
+      "max_peak_python_heap_bytes": 2157634,
+      "median_candidates_per_second": 38.35950218566152,
+      "median_seconds": 1.0427664000017103,
+      "runs": [
+        {
+          "candidates": 40,
+          "candidates_per_second": 35.79931548143177,
+          "database_bytes_after_consistency_check": 925696,
+          "document_fingerprints": 80,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 2157634,
+          "retrieval_observations": 40,
+          "score_consistency": true,
+          "score_digest": "5bbb7021653d6bc532ed5b606f99f193dd49eb840633bbc70664f79592170914",
+          "seconds": 1.1173397999955341,
+          "suspected_overlap_candidates": 8,
+          "unscored_fixture_candidates": 40
+        },
+        {
+          "candidates": 40,
+          "candidates_per_second": 38.35950218566152,
+          "database_bytes_after_consistency_check": 925696,
+          "document_fingerprints": 80,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 1930622,
+          "retrieval_observations": 40,
+          "score_consistency": true,
+          "score_digest": "5bbb7021653d6bc532ed5b606f99f193dd49eb840633bbc70664f79592170914",
+          "seconds": 1.0427664000017103,
+          "suspected_overlap_candidates": 8,
+          "unscored_fixture_candidates": 40
+        },
+        {
+          "candidates": 40,
+          "candidates_per_second": 39.1780292744462,
+          "database_bytes_after_consistency_check": 925696,
+          "document_fingerprints": 80,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 1929260,
+          "retrieval_observations": 40,
+          "score_consistency": true,
+          "score_digest": "5bbb7021653d6bc532ed5b606f99f193dd49eb840633bbc70664f79592170914",
+          "seconds": 1.0209804000041913,
+          "suspected_overlap_candidates": 8,
+          "unscored_fixture_candidates": 40
+        }
+      ]
+    },
+    {
+      "candidates": 100,
+      "max_peak_python_heap_bytes": 4586811,
+      "median_candidates_per_second": 45.50565658069711,
+      "median_seconds": 2.197528999997303,
+      "runs": [
+        {
+          "candidates": 100,
+          "candidates_per_second": 44.26717114749071,
+          "database_bytes_after_consistency_check": 2142208,
+          "document_fingerprints": 200,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 4586811,
+          "retrieval_observations": 100,
+          "score_consistency": true,
+          "score_digest": "ac78692e14ceae0be74676be255035317db1216b02e7a9a98ad621540cfb375d",
+          "seconds": 2.259010399982799,
+          "suspected_overlap_candidates": 20,
+          "unscored_fixture_candidates": 100
+        },
+        {
+          "candidates": 100,
+          "candidates_per_second": 45.50565658069711,
+          "database_bytes_after_consistency_check": 2142208,
+          "document_fingerprints": 200,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 4583285,
+          "retrieval_observations": 100,
+          "score_consistency": true,
+          "score_digest": "ac78692e14ceae0be74676be255035317db1216b02e7a9a98ad621540cfb375d",
+          "seconds": 2.197528999997303,
+          "suspected_overlap_candidates": 20,
+          "unscored_fixture_candidates": 100
+        },
+        {
+          "candidates": 100,
+          "candidates_per_second": 45.98132633951128,
+          "database_bytes_after_consistency_check": 2142208,
+          "document_fingerprints": 200,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 4565471,
+          "retrieval_observations": 100,
+          "score_consistency": true,
+          "score_digest": "ac78692e14ceae0be74676be255035317db1216b02e7a9a98ad621540cfb375d",
+          "seconds": 2.174795900005847,
+          "suspected_overlap_candidates": 20,
+          "unscored_fixture_candidates": 100
+        }
+      ]
+    },
+    {
+      "candidates": 250,
+      "max_peak_python_heap_bytes": 11205305,
+      "median_candidates_per_second": 46.86703524033072,
+      "median_seconds": 5.334239699994214,
+      "runs": [
+        {
+          "candidates": 250,
+          "candidates_per_second": 46.86703524033072,
+          "database_bytes_after_consistency_check": 5144576,
+          "document_fingerprints": 500,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 11205305,
+          "retrieval_observations": 250,
+          "score_consistency": true,
+          "score_digest": "92d14ec3d13591687268bbfad217390b8b376c1160066caf55c30abed9d824d2",
+          "seconds": 5.334239699994214,
+          "suspected_overlap_candidates": 50,
+          "unscored_fixture_candidates": 250
+        },
+        {
+          "candidates": 250,
+          "candidates_per_second": 47.697026351684336,
+          "database_bytes_after_consistency_check": 5144576,
+          "document_fingerprints": 500,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 11114498,
+          "retrieval_observations": 250,
+          "score_consistency": true,
+          "score_digest": "92d14ec3d13591687268bbfad217390b8b376c1160066caf55c30abed9d824d2",
+          "seconds": 5.241416900011245,
+          "suspected_overlap_candidates": 50,
+          "unscored_fixture_candidates": 250
+        },
+        {
+          "candidates": 250,
+          "candidates_per_second": 45.37794088984741,
+          "database_bytes_after_consistency_check": 5144576,
+          "document_fingerprints": 500,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 11193352,
+          "retrieval_observations": 250,
+          "score_consistency": true,
+          "score_digest": "92d14ec3d13591687268bbfad217390b8b376c1160066caf55c30abed9d824d2",
+          "seconds": 5.509284800005844,
+          "suspected_overlap_candidates": 50,
+          "unscored_fixture_candidates": 250
+        }
+      ]
+    },
+    {
+      "candidates": 500,
+      "max_peak_python_heap_bytes": 22149354,
+      "median_candidates_per_second": 48.100581625569795,
+      "median_seconds": 10.394884699984686,
+      "runs": [
+        {
+          "candidates": 500,
+          "candidates_per_second": 48.100581625569795,
+          "database_bytes_after_consistency_check": 10125312,
+          "document_fingerprints": 1000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 21992781,
+          "retrieval_observations": 500,
+          "score_consistency": true,
+          "score_digest": "dee9bb4fe1577da068752ac70c208c4321c6a1973d419f4ab5102e3787350005",
+          "seconds": 10.394884699984686,
+          "suspected_overlap_candidates": 100,
+          "unscored_fixture_candidates": 500
+        },
+        {
+          "candidates": 500,
+          "candidates_per_second": 48.70821858936357,
+          "database_bytes_after_consistency_check": 10125312,
+          "document_fingerprints": 1000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 22012428,
+          "retrieval_observations": 500,
+          "score_consistency": true,
+          "score_digest": "dee9bb4fe1577da068752ac70c208c4321c6a1973d419f4ab5102e3787350005",
+          "seconds": 10.265208099997835,
+          "suspected_overlap_candidates": 100,
+          "unscored_fixture_candidates": 500
+        },
+        {
+          "candidates": 500,
+          "candidates_per_second": 47.962538418115855,
+          "database_bytes_after_consistency_check": 10125312,
+          "document_fingerprints": 1000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 22149354,
+          "retrieval_observations": 500,
+          "score_consistency": true,
+          "score_digest": "dee9bb4fe1577da068752ac70c208c4321c6a1973d419f4ab5102e3787350005",
+          "seconds": 10.424802699999418,
+          "suspected_overlap_candidates": 100,
+          "unscored_fixture_candidates": 500
+        }
+      ]
+    },
+    {
+      "candidates": 1000,
+      "max_peak_python_heap_bytes": 43241841,
+      "median_candidates_per_second": 48.87328458312422,
+      "median_seconds": 20.461076200008392,
+      "runs": [
+        {
+          "candidates": 1000,
+          "candidates_per_second": 48.399085774184975,
+          "database_bytes_after_consistency_check": 20119552,
+          "document_fingerprints": 2000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 43223088,
+          "retrieval_observations": 1000,
+          "score_consistency": true,
+          "score_digest": "2de5a1c4c0376239a9cadfa8588cf0e5c0dd74212906448837a847e55dd77c54",
+          "seconds": 20.661547299998347,
+          "suspected_overlap_candidates": 200,
+          "unscored_fixture_candidates": 1000
+        },
+        {
+          "candidates": 1000,
+          "candidates_per_second": 48.87328458312422,
+          "database_bytes_after_consistency_check": 20119552,
+          "document_fingerprints": 2000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 43241841,
+          "retrieval_observations": 1000,
+          "score_consistency": true,
+          "score_digest": "2de5a1c4c0376239a9cadfa8588cf0e5c0dd74212906448837a847e55dd77c54",
+          "seconds": 20.461076200008392,
+          "suspected_overlap_candidates": 200,
+          "unscored_fixture_candidates": 1000
+        },
+        {
+          "candidates": 1000,
+          "candidates_per_second": 48.97654833404991,
+          "database_bytes_after_consistency_check": 20119552,
+          "document_fingerprints": 2000,
+          "idempotent_rerun": true,
+          "peak_python_heap_bytes": 43223852,
+          "retrieval_observations": 1000,
+          "score_consistency": true,
+          "score_digest": "2de5a1c4c0376239a9cadfa8588cf0e5c0dd74212906448837a847e55dd77c54",
+          "seconds": 20.41793540000799,
+          "suspected_overlap_candidates": 200,
+          "unscored_fixture_candidates": 1000
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "scoring_version": "scout-1",
+  "warmups": 0,
+  "workload": "synthetic offline fixtures; generation excluded; campaign, scoring, persistence and reports timed"
+}

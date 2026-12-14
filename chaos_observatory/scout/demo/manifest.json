@@ -1,0 +1,7 @@
+{
+  "https://publisher.fixture.invalid/": {"file": "publisher.html", "headers": {"content-type": "text/html"}},
+  "https://publisher.fixture.invalid/news.xml": {"file": "news.xml", "headers": {"content-type": "application/rss+xml", "etag": "fixture-news-v1"}},
+  "https://publisher.fixture.invalid/atom.xml": {"file": "atom.xml", "headers": {"content-type": "application/atom+xml"}},
+  "https://publisher.fixture.invalid/empty.xml": {"file": "empty.xml", "headers": {"content-type": "application/rss+xml"}},
+  "https://publisher.fixture.invalid/broken.xml": {"file": "broken.xml", "headers": {"content-type": "text/xml"}}
+}
