@@ -366,3 +366,58 @@ def test_collector_cli_keeps_missing_registry_exit_code(tmp_path, capsys):
     captured = capsys.readouterr()
     assert not captured.out
     assert "sources file not found" in captured.err
+
+
+@pytest.mark.parametrize("partial", [True, False], ids=["partial", "total-outage"])
+def test_oneshot_uses_runner_and_preview_retention(
+    offline_pipeline, capsys, monkeypatch, partial
+):
+    """Exercise the template's configured stage commands without starting systemd."""
+    import shlex
+    import sys
+
+    from hold import retention
+
+    unit = (
+        Path(__file__).resolve().parents[1]
+        / "systemd"
+        / "chaos-observatory.service.ini"
+    ).read_text(encoding="utf-8")
+    commands = [
+        shlex.split(line.partition("=")[2])
+        for line in unit.splitlines()
+        if line.startswith("ExecStart=")
+    ]
+    assert "Type=oneshot" in unit.splitlines()
+    assert [command[:2] for command in commands] == [
+        ["/opt/chaos-observatory/.venv/bin/python", "run_pipeline.py"],
+        ["/opt/chaos-observatory/.venv/bin/python", "hold/retention.py"],
+    ]
+    assert commands[0][2:] == []
+    assert commands[1][2:] == [
+        "--raw-dir", "data/raw", "--normalized-dir", "data/normalized",
+        "--hold-days", "7", "--keep-days", "30",
+    ]
+
+    old = Path("data/raw/2020-01-01/old.jsonl")
+    old.parent.mkdir(parents=True)
+    old.write_text("{}\n", encoding="utf-8")
+    offline_pipeline({SOURCE_A: HEALTHY if partial else None, SOURCE_B: None})
+    entrypoints = {
+        "run_pipeline.py": run_pipeline.main,
+        "hold/retention.py": retention.main,
+    }
+    for _, script, *args in commands:
+        monkeypatch.setattr(sys, "argv", [script, *args])
+        code = entrypoints[script]()
+        if code:
+            break
+    events = pipeline_events(capsys)
+    assert code == (0 if partial else 1)
+    assert old.read_text(encoding="utf-8") == "{}\n"
+    if partial:
+        assert "Partial feed coverage" in REPORT.read_text(encoding="utf-8")
+        assert event_named(events, "retention_done")["mode"] == "dry_run"
+    else:
+        assert not REPORT.exists()
+        assert not any(e.get("event") == "retention_start" for e in events)

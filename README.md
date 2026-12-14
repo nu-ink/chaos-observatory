@@ -82,7 +82,7 @@ flowchart TD
 
 **Publication:** total collection failures stop publication before normalization/reporting. Tests verify prior same-day raw, normalized and report files remain unchanged in these cases. This is not a transaction across every stage: later failures can leave intermediate writes. Check exit status and freshness; file existence alone does not prove a successful new cycle.
 
-**Coverage:** partial disclosures apply to the **current collection run and UTC date**, not the entire historical report window or individual terms. The runner passes the summary in memory. Standalone reports and the systemd inline workflow do not receive it and cannot add that warning. Historical source health remains planned.
+**Coverage:** partial disclosures apply to the **current collection run and UTC date**, not the entire historical report window or individual terms. The runner passes the summary in memory. The systemd template invokes that runner; standalone reports do not receive its summary. Historical source health remains planned.
 
 ## Technology stack
 
@@ -235,7 +235,7 @@ Fields include `article_id`, `source`, `topic`, `title`, `text` and `published_a
 - [sources.yaml](ingest/sources.yaml) controls enabled sources and collector defaults. Current registry: 40 feeds on 32 configured hostnames, no repeated enabled IDs. Initial and repeated VM summaries report 97.5% success. CO-SRC-001 identifies the initial invalid video feed; the twelve repeated live runs still await a per-run failure-identity audit. [sources_retry.yaml](ingest/sources_retry.yaml) is selected explicitly with `--sources`, not automatic failover.
 - [chaos.yaml](config/chaos.yaml) contains paths, thresholds, retention and semantic settings, but is not a universal override. Runner arguments are fixed; scheduling settings are documentation-only.
 - DB defaults differ: helper `data/chaos_observatory.sqlite3`, importer `storage/chaos.db`, semantic configuration `data/chaos_observatory.db`. Schemas are not interchangeable without review. Importer defines `region` but omits it in INSERT; validate fidelity before using its output.
-- [systemd template](systemd/chaos-observatory.service.ini) is a hardened oneshot with independent inline collection/normalization/report/retention commands. It does not call the runner/all analyzers. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
+- [systemd template](systemd/chaos-observatory.service.ini) runs the same pipeline as a manual run using the checkout's virtual environment, then previews retention only if the pipeline succeeds. Review user/group, paths, environment and writable directories before installing as a `.service`. No timer is provided.
 - [run_15min.sh](run_15min.sh) runs collection, normalization and frequency drift once. With `.venv` installed, use `BASE_DIR="$PWD" bash run_15min.sh` in Bash. Neither its name nor the runner docstring establishes a scheduler.
 - Preview retention: `python hold/retention.py --raw-dir data/raw --normalized-dir data/normalized --hold-days 7 --keep-days 30`. Changes require `--apply`. CO-DB-001 validates temporary SQLite backup/restore; production recovery and backup/restore of JSONL/report artifacts remain unvalidated.
 

@@ -27,7 +27,7 @@ Public RSS / Atom
 ## Runtime boundaries
 
 - [The main runner](run_pipeline.py) calls ingest, normalization, all four analyzers and reporting in order. It passes the collector’s in-memory summary to the weekly reporter so a partial outage is disclosed for that UTC run date. It treats analyzer exit 2 as incomplete; ingest, normalization and reporting errors fail the cycle. It does not automatically import to SQLite or run ML.
-- [The systemd file](systemd/chaos-observatory.service.ini) is a separate oneshot template with inline commands, not a timer or a wrapper around `run_pipeline.py`. Verify which entry point is in use before changing deployment behavior.
+- [The systemd file](systemd/chaos-observatory.service.ini) is a oneshot template that calls `run_pipeline.py`, then previews retention; it is not a timer. Verify which entry point is in use before changing deployment behavior.
 - External feed contents are untrusted data. Keep deterministic tests isolated from live feeds and use temporary storage. A fetch failure must not be interpreted as proof that a real-world signal went silent.
 
 ## Analytical text normalization (CO-DATA-002)
@@ -134,20 +134,15 @@ metadata, source-health reporting and report arguments retain their existing beh
 | --- | --- |
 | `python run_pipeline.py` | Uses repository-relative `ingest/sources.yaml`, `data/raw`, `data/normalized` and `reports`. Passes the run's UTC date to analysis and reporting; the report gets explicit 7-day current and baseline windows. Each analyzer uses its own parser defaults for options not supplied by the runner. |
 | Standalone collector | CLI chooses the registry and output directory. For workers and maximum items, explicit flags override registry defaults, then collector defaults apply if neither is set. Timeout and user agent come from registry defaults with code fallbacks; `--sleep` has its own 0.5-second parser default. Neither the runner nor the unit forwards worker or sleep flags. |
-| Checked-in systemd oneshot template | Its inline shell selects the same paths and 7-day report windows, but calls collector, per-file normalization, standalone reporter and retention separately. It does not invoke the runner or its four analyzer CLIs. Retention is a dry run (7-day hold, 30-day keep; no `--apply`). The template is not a scheduler and does not establish which unit is deployed. |
-| `config/chaos.yaml` | The health check reads this file under its project root and checks its configured directories. Neither runner nor service stage reads the `CHAOS_CONFIG` environment variable. Editing the template YAML does not redirect these jobs, change their report windows or install a timer. |
+| Checked-in systemd oneshot template | Runs the same Python entry point as a manual run, then calls retention if the runner exits successfully. Retention is a dry run (7-day hold, 30-day keep; no `--apply`). The template is not a scheduler and does not establish which unit is deployed. |
+| `config/chaos.yaml` | The health check reads this file under its project root and checks its configured directories. The runner does not read `CHAOS_CONFIG`; the unit no longer sets it. Editing the template YAML does not redirect these jobs, change their report windows or install a timer. |
 
-The checked-in unit template failed static verification under systemd 257 because
-the inline `date` formats use unescaped percent signs in `ExecStart`. A scratch copy
-with those percent signs doubled passed the static check; no installed service was
-inspected or started. See [Testing](TESTING.md#configuration-audit-co-004).
-
-When evaluated as shell, the inline command stops when collection exits nonzero,
-but partial collection returns zero. The standalone reporter receives no collector
-summary and cannot show the run-specific warning that the manual runner provides.
-That is a difference between the checked-in entry points, not evidence of an
-incident on any deployed host. The report computes its own summaries from JSONL
-and writes `reports/<UTC day>/weekly_report.md` with the default paths.
+The former inline unit failed systemd 257 static verification and skipped the
+collector-summary handoff. The template now uses direct Python commands without
+shell date expansion. It gets the manual runner's partial-coverage warning and
+stops before reporting or retention on a total feed outage. The report still
+writes `reports/<UTC day>/weekly_report.md` by default. Standalone reporting has
+no collector summary.
 
 **Storage boundary.** Neither default entry point requires a SQLite import. The
 [DB wrapper](storage/db.py) defaults to `data/chaos_observatory.sqlite3` and uses
@@ -159,11 +154,7 @@ names a third SQLite path, `data/chaos_observatory.db`, and a separate FAISS ind
 Do not assume these files have the same contents or that backing up one covers the
 JSONL partitions and Markdown reports.
 
-**Next decision.** Use one shared orchestration path for manual and scheduled runs
-before expanding configuration overrides. Preserve current defaults, UTC date
-handling, the partial-coverage warning, failure behavior and dry-run retention;
-verify the scheduled path with offline partial- and total-outage fixtures before
-changing a deployed unit. CO-004 remains open for that wiring.
+**Remaining:** configuration overrides and host deployment are not part of this fix.
 
 ## Host-aware ingestion (CO-PERF-001)
 

@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-14
+
+- CO-004: use the shared pipeline runner from the checked-in systemd oneshot template, followed by dry-run retention only after success. Remove the inline shell and unused configuration environment variable. A systemd 257 static check and four offline service-sequence cases passed, confirming partial warnings, total-outage aborts and non-destructive retention. Full regression: 307 passes on Python 3.11 and 3.12, plus focused lint, editable install and wheel build. No host deployment or performance measurements.
+
 ## 2026-12-13
 
 - CO-DATA-002: add standard-library analytical text extraction and normalization version 2. Clean title/body fields, preserve original summaries and identity metadata, retain changed titles, and report body quality indicators. Controlled fixtures cover HTML/entities, URLs, conservative footer removal, Unicode, malformed input, idempotence and real pipeline token counts. Preserve same-day deduplication, empty-body documents, ingestion concurrency and analysis status behavior. Existing operational data and archived measurements are not replaced. Validation and synthetic overhead are recorded in [Testing](TESTING.md#analytical-text-regressions-co-data-002); real-corpus review remains pending.

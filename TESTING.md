@@ -132,7 +132,7 @@ For a manual drill, identify the database used by the process being tested and p
 
 ## Configuration audit (CO-004)
 
-The checked-in service template was copied to an isolated directory with a
+The former inline service template was copied to an isolated directory with a
 `.service` suffix and validated with systemd 257's `systemd-analyze --user verify --man=no`.
 Use an existing writable `XDG_RUNTIME_DIR` or provide a temporary one for the
 verifier. The unmodified unit failed with `Failed to resolve unit specifiers`;
@@ -281,6 +281,16 @@ probe observed medians 0.091125/0.485942 seconds before the final malformed/Atom
 handling. No production-throughput or historical analytical-improvement claim is
 made. Processing remains streaming by row, with the
 existing per-file exact-identity set; it does not load the whole corpus into memory.
+
+### Shared service entry point
+
+Run `python -m pytest -q tests/test_pipeline_source_health.py -k oneshot`.
+The offline probe reads the template's command sequence, uses the actual Python
+entry points with synthetic feeds and temporary paths, and checks the partial
+warning, total-outage stop and dry-run retention. Static verification on
+systemd 257 used a scratch unit with only the interpreter path redirected to
+the test virtualenv. These checks do not start a service or validate the host's
+service account, sandbox, writable paths or timer.
 
 ## Acceptance criteria
 
