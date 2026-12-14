@@ -146,6 +146,142 @@ retention without `--apply`. This probe does not validate systemd's shell expans
 sandbox or production behavior. The existing offline pipeline tests cover the
 manual runner's real collector-to-reporter coverage handoff.
 
+## Analytical text regressions (CO-DATA-002)
+
+Use the existing Windows `.venv311` (Python 3.11.1) from the repository root:
+
+```powershell
+.venv311/Scripts/python.exe -m pytest tests/test_text_cleaning.py -v
+.venv311/Scripts/python.exe -m pytest tests/test_ingest.py tests/test_ingest_workers.py tests/test_ingest_fetch_jobs.py tests/test_ingest_concurrent.py tests/test_ingest_logging.py tests/test_pipeline_source_health.py tests/test_pipeline_replay.py tests/test_pipeline_analysis_status.py tests/test_topic_convergence.py -q
+```
+
+The new suite covers plain/HTML equivalence, nested and malformed tags, hidden
+sections/comments, bounded entity decoding, CDATA, URL punctuation/tracking,
+Unicode, mathematical comparisons, both explicit footer rules and legitimate
+privacy prose, plus actual feedparser Atom records and known structured text segments.
+It also verifies original summaries/titles and metadata, body/text
+consistency, quality flags, missing versus cleaned-empty bodies, retained documents,
+byte-identical repeated normalization and same-day first-row deduplication. No existing
+assertions were weakened. The checkout script entry point and the wheel's inclusion
+of `ingest/text_cleaning.py` are checked explicitly.
+
+The end-to-end fixture runs real collection, normalization, all four analyzers and
+weekly reporting over synthetic RSS with 23 current documents and a seeded
+20-document baseline, in sequential and concurrent ingestion modes. Reporter and
+frequency-drift token counts exclude `href`, `noreferrer`, `noopener`, `nbsp`,
+`utm_source` and `_blank`, while retaining 23 occurrences of readable discussion
+text. No statistical formula or tokenization code changed.
+
+Before/after example (`summary` remains the original markup):
+
+```html
+<p>Weekly <strong>podcast</strong> discussion &amp; international analysis.</p>
+<p><a href="https://example.invalid/?utm_source=feed" rel="noopener noreferrer"
+target="_blank">Listen to the guest</a>&nbsp;and continue.</p>
+```
+
+```text
+Weekly podcast discussion & international analysis.
+Listen to the guest and continue.
+```
+
+The raw normalizer at base `12c3bc7` contributes one each of `href`, `noreferrer`,
+`noopener` and `nbsp` to report tokenization for this example. The cleaner removes
+those occurrences and preserves one each of `podcast` and `guest`. Ordinary prose
+containing strong, target, blank, style or link is retained. Literal escaped HTML
+examples are treated as markup; deeper-than-double encoding, unknown unpaired tags,
+ambiguous angle notation, unsupported non-string content containers and unrecognized
+footer layouts need separate review. This is text extraction, not security sanitization.
+
+Both ingestion-mode cases initially failed because the test read the nested raw
+item as a flat row; the fixture assertions were corrected. A manual malformed-declaration probe exposed
+HTMLParser's assertion and an unclosed-comment probe exposed hidden-text leakage;
+new tests now cover both. An intermediate declaration test expected an extra space
+that punctuation normalization correctly removes. Initial hooks required formatting,
+line-length fixes and explicit fixture reuse; subsequent hooks pass. These failures
+are development history, not remaining accepted failures.
+
+Final validation on December 13, 2026 (America/Chicago), on uncommitted
+`fix/co-data-002-text-normalization` changes based on current `origin/main`
+`12c3bc7`, using Windows `.venv311` / Python 3.11.1:
+
+| Check | Actual result |
+| --- | --- |
+| Text-cleaning suite | 74 passed; includes both pipeline ingestion modes |
+| Ingestion, replay, source-health, analysis-status, topic and cleaning selection | 264 passed, 5.35 s |
+| Fresh isolated wheel and full offline suite | 303 passed, 31.48 s; all 229 existing tests retained, zero skips/warnings |
+| Packaging | Standard `pip wheel --no-deps` passed; artifact test requires the new module |
+| Focused CI-equivalent Flake8 | Every tracked Python file plus both new untracked Python files passed |
+| Configured hooks | Black, isort, Flake8, Bandit (`-ll`) and detect-secrets run explicitly over changed/new files |
+
+Wheel SHA-256:
+`3b38585d15574fb29230ba0bc40fd8d4789c3a2c7912308ed8e5f296ab2e2779`.
+The initial 294-test wheel run passed before the final malformed-input and Atom
+coverage was added; the final 303-test run supersedes it. Python 3.12 execution
+of this change remains pending the existing CI matrix; a local Python 3.11 pass
+does not clear CO-QUAL-005's inherited 3.12 UTC warning. No current historical-corpus
+repair percentage, analytical-accuracy gain or production throughput is validated.
+
+### Historical corpus replay
+
+The independently audited 6,841-document snapshot has not been supplied for replay
+in this change. Existing local operational artifacts are preserved. Do not infer
+real-corpus cleanup rates from synthetic fixture results. To validate a supplied raw
+snapshot without overwriting current artifacts, set its directory explicitly and
+create fresh temporary output. This example expects UTC-day subdirectories:
+
+```powershell
+$historicalRawRoot = 'D:/supplied-corpus/data/raw'
+$historicalWorkRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('chaos-text-review-' + [guid]::NewGuid().ToString('N'))
+$historicalOutRoot = Join-Path $historicalWorkRoot 'normalized-v2'
+New-Item -ItemType Directory -Path $historicalOutRoot | Out-Null
+Get-ChildItem -LiteralPath $historicalRawRoot -Directory | Sort-Object Name | ForEach-Object {
+    .venv311/Scripts/python.exe -m ingest.normalize --in $_.FullName --out (Join-Path $historicalOutRoot $_.Name)
+    if ($LASTEXITCODE -ne 0) { throw 'Historical normalization failed' }
+}
+Write-Output $historicalWorkRoot
+```
+
+For a flat supplied JSONL directory, invoke the module once with that directory and
+the new output directory. Hash input files before and after; record the code revision,
+version, partition/source counts, exact identity sets, existing deduplication exclusions
+and all quality-flag totals. Compare sampled bodies/titles to raw summaries, including
+every cleaned-empty case and examples from each language/source. Confirm retained
+documents, source metadata, URLs and date windows; examine false-positive footer
+removal and meaningful-text loss. Review analytical changes against equally normalized
+current and baseline partitions. If generating review reports, explicitly direct
+`report.weekly_report --normalized-dir` to the temporary root and `--outdir` to a
+different fresh directory, with fixed report/date windows. Do not run the scheduled
+pipeline or replace existing raw, normalized, report, database or benchmark artifacts.
+Historical reconstruction and cross-day deduplication are separate work.
+
+### Synthetic normalization overhead
+
+A local Windows/Python 3.11.1 comparison uses a 5,000-row, 1,696,390-byte generated
+JSONL file: one plain-text and three HTML/podcast/multilingual/URL cases repeated
+with unique exact document URLs. It compares `normalize_file()` from base `12c3bc7`
+to version 2, including JSONL I/O, serialization and quality metadata. One warm-up
+per implementation is followed by five measured runs, alternating execution order.
+Only a temporary input/output directory is used; no operational corpus or existing
+CO-PERF-001 campaign is rerun. The baseline and new implementation each emit all
+5,000 rows. This measures the whole normalization change, not parser time alone.
+Final measured durations in seconds, preserving execution-order-independent trial
+indices within each implementation:
+
+| Implementation | Trial 1 | Trial 2 | Trial 3 | Trial 4 | Trial 5 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base `12c3bc7` | 0.097996 | 0.091570 | 0.090989 | 0.094415 | 0.092813 | 0.092813 |
+| Version 2 | 0.506840 | 0.498168 | 0.498638 | 0.503440 | 0.502590 | 0.502590 |
+
+The normalization stage is **5.42× slower** for this synthetic mix, an additional
+0.410 seconds per 5,000 rows, or approximately **0.082 ms/document**. This is a
+material relative normalization-stage regression from doing extraction and recording
+provenance; it is not a measured whole-pipeline slowdown. An earlier implementation
+probe observed medians 0.091125/0.485942 seconds before the final malformed/Atom
+handling. No production-throughput or historical analytical-improvement claim is
+made. Processing remains streaming by row, with the
+existing per-file exact-identity set; it does not load the whole corpus into memory.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |

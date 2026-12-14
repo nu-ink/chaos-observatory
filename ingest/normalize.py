@@ -4,6 +4,12 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, Optional
 
+if __package__ in (None, ""):
+    # Preserve the supported `python ingest/normalize.py` checkout entry point.
+    from text_cleaning import NORMALIZATION_VERSION, clean_text
+else:
+    from .text_cleaning import NORMALIZATION_VERSION, clean_text
+
 
 def read_jsonl(path: Path) -> Iterable[Dict]:
     with path.open("r", encoding="utf-8") as f:
@@ -31,10 +37,37 @@ def first_present(*values: Optional[Any]) -> Optional[Any]:
     return None
 
 
+def first_text(*values: Any) -> Optional[str]:
+    """Keep field precedence for strings; never stringify unexpected JSON values."""
+    return next(
+        (value for value in values if isinstance(value, str) and value != ""), None
+    )
+
+
+def content_text(value: Any) -> Optional[str]:
+    """Unpack feedparser's known Atom content shape without repr coercion."""
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, list):
+        return None
+    parts = [
+        part["value"]
+        for part in value
+        if isinstance(part, dict)
+        and isinstance(part.get("value"), str)
+        and part.get("type", "text/html")
+        in ("text/plain", "text/html", "application/xhtml+xml")
+        and part["value"].strip()
+    ]
+    return "\n".join(parts) or None
+
+
 def normalize_row(row: Dict) -> Dict:
     """
-    Normalize a single raw RSS item into a canonical shape.
-    Adjust fields here as your schema evolves.
+    Normalize raw RSS metadata and extract versioned analytical text.
+
+    Summaries and identity fields retain their source values. Missing bodies stay
+    None; bodies emptied by cleaning stay empty strings and are never filtered out.
     """
     source = row.get("source") or {}
     item = row.get("item") or {}
@@ -47,7 +80,12 @@ def normalize_row(row: Dict) -> Dict:
     category = first_present(row.get("category"), source.get("category"), "unknown")
     feed_url = first_present(row.get("feed_url"), source.get("feed_url"))
 
-    title = first_present(row.get("title"), item.get("title"))
+    original_title = first_text(row.get("title"), item.get("title"))
+    title = (
+        clean_text(original_title, remove_boilerplate=False).text
+        if original_title is not None
+        else None
+    )
     url = first_present(
         row.get("link"), row.get("url"), item.get("link"), item.get("url")
     )
@@ -63,15 +101,20 @@ def normalize_row(row: Dict) -> Dict:
         item.get("summary"),
         item.get("description"),
     )
-    body_text = first_present(
+    raw_item = item.get("raw")
+    raw_content = raw_item.get("content") if isinstance(raw_item, dict) else None
+    original_body = first_text(
         row.get("body_text"),
         row.get("text"),
-        row.get("content"),
-        item.get("content"),
+        content_text(row.get("content")),
+        content_text(item.get("content")),
+        content_text(raw_content),
         summary,
     )
 
-    return {
+    cleaned = clean_text(original_body)
+    body_text = cleaned.text if original_body is not None else None
+    result = {
         "source_id": source_id,
         "source_label": source_label,
         "region": region,
@@ -86,7 +129,18 @@ def normalize_row(row: Dict) -> Dict:
         # Backward-compatible aliases for older callers/tests.
         "published_ts": published_at,
         "text": body_text,
+        "normalization_version": NORMALIZATION_VERSION,
+        "normalization_quality": {
+            "original_body_missing": original_body is None or not original_body.strip(),
+            "html_encountered": cleaned.html_encountered,
+            "embedded_url_encountered": cleaned.embedded_url_encountered,
+            "boilerplate_removed": cleaned.boilerplate_removed,
+            "empty_body_after_cleaning": not cleaned.text,
+        },
     }
+    if original_title is not None and title != original_title:
+        result["original_title"] = original_title
+    return result
 
 
 def normalize_file(inp: Path, out: Path) -> int:

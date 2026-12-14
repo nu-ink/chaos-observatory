@@ -46,6 +46,7 @@ def test_built_wheel_contains_code_and_static_resources_only():
         "ingest/sources_retry.yaml",
         "ingest/events.py",
         "ingest/scheduler.py",
+        "ingest/text_cleaning.py",
         "storage/schema.sql",
     } <= contents
     assert not any(
