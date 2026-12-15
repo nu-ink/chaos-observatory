@@ -37,7 +37,7 @@ python -m pip wheel --no-deps --wheel-dir "$WHEELS" .
 CHAOS_TEST_WHEEL_DIR="$WHEELS" python -m pytest -q tests/test_packaging.py
 ```
 
-The editable-install command resolves the project's declared dependencies. CI installs the offline suite's dependencies separately and uses `--no-deps` for the editable-install smoke test so it does not download the optional-to-testing ML stack. Both CI jobs build a standard wheel and run the artifact test against it. The wheel includes the allowed Python packages and static source/schema files, not runtime data, databases or logs. Repository-specific orchestration and deployment files still run from the checkout.
+The editable-install command resolves the project's declared dependencies. CI installs the offline suite's dependencies separately and uses `--no-deps` for the editable-install smoke test so it does not download the optional-to-testing ML stack. Both CI jobs build a standard wheel and run the artifact test against it. GitHub Actions fails if `CHAOS_TEST_WHEEL_DIR` is missing or blank, or if that directory does not contain exactly one matching wheel. A local source-only run can still skip the artifact test by leaving the variable unset. The wheel includes the allowed Python packages and static source/schema files, not runtime data, databases or logs. Repository-specific orchestration and deployment files still run from the checkout.
 
 ## Source-health pipeline regression (CO-ING-001)
 

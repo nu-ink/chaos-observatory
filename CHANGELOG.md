@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-15
+
+- CO-CI-001: make the wheel-content check fail in GitHub Actions if the artifact directory is unset, blank, or does not contain exactly one matching wheel. Local source-only runs can still skip it. Added seven guard regressions; the missing-directory reproduction changed from skipped to failed on both Python versions. See [Testing](TESTING.md#packaging-regression-co-pkg-001).
+
 ## 2026-12-14
 
 - CO-004: use the shared pipeline runner from the checked-in systemd oneshot template, followed by dry-run retention only after success. Remove the inline shell and unused configuration environment variable. A systemd 257 static check and four offline service-sequence cases passed, confirming partial warnings, total-outage aborts and non-destructive retention. Full regression: 307 passes on Python 3.11 and 3.12, plus focused lint, editable install and wheel build. No host deployment or performance measurements.
