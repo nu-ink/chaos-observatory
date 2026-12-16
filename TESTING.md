@@ -292,6 +292,13 @@ systemd 257 used a scratch unit with only the interpreter path redirected to
 the test virtualenv. These checks do not start a service or validate the host's
 service account, sandbox, writable paths or timer.
 
+Both Ubuntu CI jobs also run a required `systemd-analyze --user verify --man=no`
+step against a temporary `.service` copy. The check substitutes an executable
+placeholder for the deployment Python path, leaving the unit and command arguments
+otherwise unchanged. The exact CI step passed the current template on systemd 257
+and rejected the pre-fix template at `447fa18` for unescaped unit specifiers.
+This is a static check; it neither installs nor starts the unit.
+
 ## Acceptance criteria
 
 | Check | Pass criteria |

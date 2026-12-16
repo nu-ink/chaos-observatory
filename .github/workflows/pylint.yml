@@ -46,6 +46,16 @@ jobs:
       - name: Check syntax and undefined names
         run: |
           git ls-files -z -- '*.py' | xargs -0 python -m flake8 --select E9,F63,F7,F82
+      - name: Verify the systemd service template
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          mkdir -m 700 "$scratch/runtime"
+          # Verify the unit without requiring the deployment virtualenv or starting it.
+          sed 's|^ExecStart=/opt/chaos-observatory/\.venv/bin/python |ExecStart=/usr/bin/true |' \
+            systemd/chaos-observatory.service.ini > "$scratch/chaos-observatory.service"
+          XDG_RUNTIME_DIR="$scratch/runtime" systemd-analyze --user verify --man=no \
+            "$scratch/chaos-observatory.service"
       - name: Run the full regression suite
         env:
           CHAOS_TEST_WHEEL_DIR: ${{ runner.temp }}/chaos-wheel
