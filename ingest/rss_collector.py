@@ -291,12 +291,14 @@ def collect(argv=None) -> CollectionSummary | None:
         for result in results:
             src, feed = result.job.source, result.job.feed
             attempted += 1
+            parse_warning = False
             try:
                 if result.error is not None:
                     raise result.error
                 parsed = result.parsed
 
-                if getattr(parsed, "bozo", False):
+                parse_warning = bool(getattr(parsed, "bozo", False))
+                if parse_warning:
                     # bozo_exception is often non-fatal but indicates parsing issues
                     bozo_exc = getattr(parsed, "bozo_exception", None)
                     emit_event(
@@ -312,7 +314,7 @@ def collect(argv=None) -> CollectionSummary | None:
 
                 parsed_entries = list(parsed.get("entries", []))
                 if not parsed_entries and (
-                    not parsed.get("version") or getattr(parsed, "bozo", False)
+                    not parsed.get("version") or parse_warning
                 ):
                     raise InvalidFeedResponse(
                         "Response is not a valid empty RSS or Atom feed"
@@ -343,6 +345,8 @@ def collect(argv=None) -> CollectionSummary | None:
                 emit_event(
                     {
                         "event": "feed_fetched",
+                        "outcome": "entries_present" if parsed_entries else "valid_empty",
+                        "parse_warning": parse_warning,
                         "fetch_seconds": round(result.fetch_seconds, 3),
                         "schedule_seconds": round(result.schedule_seconds, 3),
                         "source_id": src.id,
@@ -361,9 +365,17 @@ def collect(argv=None) -> CollectionSummary | None:
                 feedparser.UndeclaredNamespace,
                 InvalidFeedResponse,
             ) as ex:
+                if result.error is not None:
+                    outcome = "fetch_error"
+                elif isinstance(ex, InvalidFeedResponse):
+                    outcome = "invalid_feed"
+                else:
+                    outcome = "processing_error"
                 emit_event(
                     {
                         "event": "feed_fetch_error",
+                        "outcome": outcome,
+                        "parse_warning": parse_warning,
                         "fetch_seconds": round(result.fetch_seconds, 3),
                         "schedule_seconds": round(result.schedule_seconds, 3),
                         "source_id": src.id,

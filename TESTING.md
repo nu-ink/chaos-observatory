@@ -45,6 +45,25 @@ Run `python -m pytest -q tests/test_pipeline_source_health.py` from the checkout
 
 A `collector_done` summary reports `status`, `attempted`, `succeeded`, `failed` and `total_written`. Status is `ok`, `empty`, `partial`, `failed` (all attempts failed) or `no_sources`. The CLI exits nonzero for the last two; a partial outage can still produce a report from usable feed results. A prior report remains on disk when a cycle fails. Consumers should check exit status and freshness rather than file existence alone.
 
+## Per-feed diagnostics (CO-ING-003)
+
+Run `python -m pytest -q tests/test_ingest_feed_outcomes.py`. Terminal
+`feed_fetched` and `feed_fetch_error` records now include an `outcome` and
+a boolean `parse_warning` for the same source ID and feed URL. Outcomes are:
+
+- `entries_present`: the parser returned entries before applying the item cap.
+- `valid_empty`: a recognized empty RSS/Atom feed without a parser warning.
+- `fetch_error`: retrieval or a raised parser exception in the fetch worker.
+- `invalid_feed`: the response had no entries and either no recognized format
+  or a parser warning.
+- `processing_error`: an anticipated error after retrieval, such as a local write failure.
+
+A nonfatal parser warning can accompany a successful fetch; the separate warning
+event remains. The sequential and concurrent fixtures use a zero item cap to
+verify that writing no rows does not make a populated response a valid empty feed.
+Aggregate status, CLI exits and report behavior are unchanged. These fields do
+not track staleness or recovery across runs and do not introduce alerts.
+
 ## Partial-coverage reporting regression (CO-ING-002)
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_source_health.py -k distinguishes`. Two offline runs compare a timed-out feed with a valid empty response. Both have the same healthy feed and a baseline term exclusive to the second source. Both can retain the same observed silence candidate, but only the timeout report includes a UTC run-date warning with failed, successful and attempted feed counts. The warning covers that run only, not the whole report window, and does not attribute individual terms to missing coverage. Standalone report generation has no collection result and does not add the warning. Total outages still stop before publishing.
