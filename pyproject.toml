@@ -9,8 +9,11 @@ description = "Machine-learning helpers for Chaos Observatory"
 requires-python = ">=3.11"
 dependencies = [
   "faiss-cpu>=1.8.0",
+  "feedparser>=6.0.11",
   "numpy>=1.26.0",
   "pandas>=2.2.2",
+  "PyYAML>=6.0.1",
+  "requests>=2.32.3",
   "ruptures>=1.1.9",
   "scikit-learn>=1.5.0",
   "sentence-transformers>=3.0.0",

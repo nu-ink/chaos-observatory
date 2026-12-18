@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-18
+
+- CO-PKG-002: declare the RSS collector's direct dependencies in the main wheel and test both wheel metadata and the installed CLI outside the checkout. Existing ML dependency declarations and Scout packaging are unchanged. See [Testing](TESTING.md#collector-wheel-requirements-co-pkg-002).
+
 ## 2026-12-17
 
 - CO-ING-003: classify per-feed terminal events without changing their names or collection results. Distinguish valid empty feeds from capped output, invalid feeds, fetch exceptions and local processing errors, and carry parser warnings on the terminal event. [Offline tests](TESTING.md#per-feed-diagnostics-co-ing-003) cover both worker modes.

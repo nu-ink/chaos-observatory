@@ -1,11 +1,16 @@
 """Guard package discovery and check the wheel built by CI."""
 
 import os
+import subprocess
+import sys
 import tomllib
+from email.parser import BytesParser
 from pathlib import Path
 from zipfile import ZipFile
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {"analyze", "chaos_observatory", "ingest", "ml", "report", "storage"}
@@ -103,3 +108,56 @@ def test_built_wheel_contains_code_and_static_resources_only():
         or name.endswith((".db", ".sqlite", ".sqlite3", ".log", ".jsonl"))
         for name in contents
     )
+
+
+def test_built_wheel_declares_collector_dependencies():
+    with ZipFile(find_test_wheel()) as archive:
+        (metadata_path,) = [
+            name for name in archive.namelist() if name.endswith(".dist-info/METADATA")
+        ]
+        metadata = BytesParser().parsebytes(archive.read(metadata_path))
+
+    requirements = [Requirement(value) for value in metadata.get_all("Requires-Dist", [])]
+    mandatory = {
+        canonicalize_name(requirement.name)
+        for requirement in requirements
+        if requirement.marker is None
+    }
+    missing = {"feedparser", "pyyaml", "requests"} - mandatory
+    assert not missing, f"Wheel is missing collector dependencies: {sorted(missing)}"
+
+
+def test_collector_help_uses_installed_wheel_from_outside_checkout(tmp_path):
+    installed = tmp_path / "installed"
+    subprocess.run(
+        [
+            sys.executable, "-I", "-m", "pip", "--disable-pip-version-check",
+            "install", "--no-index", "--no-deps", "--target", str(installed),
+            str(find_test_wheel().resolve()),
+        ],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    probe = """import runpy
+import sys
+from pathlib import Path
+
+target = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(target))
+import ingest
+assert Path(ingest.__file__).resolve().is_relative_to(target)
+sys.argv = ["rss_collector.py", "--help"]
+runpy.run_module("ingest.rss_collector", run_name="__main__", alter_sys=True)
+"""
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", probe, str(installed)],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "--sources" in result.stdout and "--workers" in result.stdout

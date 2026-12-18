@@ -39,6 +39,23 @@ CHAOS_TEST_WHEEL_DIR="$WHEELS" python -m pytest -q tests/test_packaging.py
 
 The editable-install command resolves the project's declared dependencies. CI installs the offline suite's dependencies separately and uses `--no-deps` for the editable-install smoke test so it does not download the optional-to-testing ML stack. Both CI jobs build a standard wheel and run the artifact test against it. GitHub Actions fails if `CHAOS_TEST_WHEEL_DIR` is missing or blank, or if that directory does not contain exactly one matching wheel. A local source-only run can still skip the artifact test by leaving the variable unset. The wheel includes the allowed Python packages and static source/schema files, not runtime data, databases or logs. Repository-specific orchestration and deployment files still run from the checkout.
 
+## Collector wheel requirements (CO-PKG-002)
+
+The collector imports `feedparser`, `requests` and `PyYAML` directly. All
+three are required dependencies in the main wheel, using the same lower bounds
+as `requirements.txt`. Do not rely on another library to install them
+transitively. The wheel regression reads `Requires-Dist` from the built
+artifact and checks that all three are unconditional. The pre-fix wheel failed
+this check for all three.
+
+Run `CHAOS_TEST_WHEEL_DIR="$WHEELS" python -m pytest -q tests/test_packaging.py`.
+A second test runs `ingest.rss_collector --help` outside the checkout using
+the built wheel's code and the test environment's preinstalled dependencies,
+without downloading packages or fetching feeds. A clean collector-only smoke
+test can install the three dependencies from the wheel metadata, install the
+wheel with `--no-deps`, and run the same help command. This is not a full-project
+dependency or model install, and does not validate the separate Scout package.
+
 ## Source-health pipeline regression (CO-ING-001)
 
 Run `python -m pytest -q tests/test_pipeline_source_health.py` from the checkout. The test runs the real runner with mocked HTTP and temporary data/report paths. It checks healthy, valid-empty, partial, malformed, no-source and total-outage cases, including preservation of existing same-day raw, normalized and report files after failure. It does not depend on live feeds or require model downloads.
