@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-19
+
+- CO-ING-004: record the newest usable per-feed publication time in terminal collection logs without changing ingestion, reports or registry. [Offline tests](TESTING.md#per-feed-freshness-evidence-co-ing-004) cover date offsets, item caps, unusable dates and update-only Atom entries. No alert policy or historical state.
+
 ## 2026-12-18
 
 - CO-PKG-002: declare the RSS collector's direct dependencies in the main wheel and test both wheel metadata and the installed CLI outside the checkout. Existing ML dependency declarations and Scout packaging are unchanged. See [Testing](TESTING.md#collector-wheel-requirements-co-pkg-002).

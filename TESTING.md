@@ -81,6 +81,19 @@ verify that writing no rows does not make a populated response a valid empty fee
 Aggregate status, CLI exits and report behavior are unchanged. These fields do
 not track staleness or recovery across runs and do not introduce alerts.
 
+## Per-feed freshness evidence (CO-ING-004)
+
+Run `python -m pytest -q tests/test_ingest_feed_outcomes.py`. Terminal events
+include `latest_published_utc`: the newest usable feed-supplied publication
+timestamp at or before run start, expressed in UTC. The collector checks parsed
+entries before the item cap. It ignores missing, unusable, future and update-only
+timestamps; a failed attempt or a response with no usable publication date
+records JSON `null`, not the collection time. Fixtures verify offset conversion,
+cap-independent observation, future and invalid dates, and the distinction
+between publication and update dates. These are publisher claims, not
+verified event times. No freshness threshold, cross-run state, alerts, or
+report changes are introduced.
+
 ## Partial-coverage reporting regression (CO-ING-002)
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_source_health.py -k distinguishes`. Two offline runs compare a timed-out feed with a valid empty response. Both have the same healthy feed and a baseline term exclusive to the second source. Both can retain the same observed silence candidate, but only the timeout report includes a UTC run-date warning with failed, successful and attempted feed counts. The warning covers that run only, not the whole report window, and does not attribute individual terms to missing coverage. Standalone report generation has no collection result and does not add the warning. Total outages still stop before publishing.

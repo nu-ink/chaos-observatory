@@ -169,6 +169,25 @@ def normalize_entry_minimal(entry: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def latest_published_utc(
+    entries: Iterable[Dict[str, Any]], as_of: datetime
+) -> str | None:
+    """Return the latest usable publication time observed in the feed."""
+    latest = None
+    for entry in entries:
+        # Read the actual parsed publication field, not parser aliases for updates.
+        parsed = dict.get(entry, "published_parsed")
+        if not isinstance(parsed, tuple) or len(parsed) != 9:
+            continue
+        try:
+            published = datetime(*parsed[:6], tzinfo=timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if published <= as_of and (latest is None or published > latest):
+            latest = published
+    return latest.isoformat() if latest is not None else None
+
+
 def fetch_feed(
     url: str, timeout_sec: int, user_agent: str
 ) -> feedparser.FeedParserDict:
@@ -255,7 +274,8 @@ def collect(argv=None) -> CollectionSummary | None:
     max_items_default = int(defaults.get("max_items_per_feed", 50))
     max_items = args.max_items if args.max_items is not None else max_items_default
 
-    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    as_of = datetime.now(timezone.utc)
+    day = as_of.strftime("%Y-%m-%d")
     out_base = Path(args.outdir) / day
     jobs = []
     for src in sources:
@@ -345,6 +365,9 @@ def collect(argv=None) -> CollectionSummary | None:
                 emit_event(
                     {
                         "event": "feed_fetched",
+                        "latest_published_utc": latest_published_utc(
+                            parsed_entries, as_of
+                        ),
                         "outcome": "entries_present" if parsed_entries else "valid_empty",
                         "parse_warning": parse_warning,
                         "fetch_seconds": round(result.fetch_seconds, 3),
@@ -374,6 +397,7 @@ def collect(argv=None) -> CollectionSummary | None:
                 emit_event(
                     {
                         "event": "feed_fetch_error",
+                        "latest_published_utc": None,
                         "outcome": outcome,
                         "parse_warning": parse_warning,
                         "fetch_seconds": round(result.fetch_seconds, 3),
