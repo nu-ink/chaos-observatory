@@ -106,6 +106,21 @@ Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipe
 
 Run `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python -m pytest -q tests/test_pipeline_replay.py`. Replay the two-region RSS fixture in the same UTC partition and verify normalized article identities, all analyzer document counts, and actual Markdown totals and per-source counts. A third poll includes one additional article. Normalization retains the first record for a nonblank source ID and exact URL within each input file; it does not rewrite raw observations, discard records missing identity, merge reports across sources, or deduplicate across dates. A changed article body at the same exact URL remains available in raw data but does not replace the first normalized record in that partition.
 
+## Preserve normalized output on failed replay (CO-DATA-004)
+
+Run `python -m pytest -q tests/test_normalize_atomic.py`. The standalone
+normalizer returns nonzero on malformed JSON, keeps the previous destination
+byte-for-byte, creates no destination when none existed, and removes its staging
+directory on ordinary failures. A failed replace is tested separately. Successful
+replays stream and preserve basic destination permission bits, output content,
+and same-day deduplication; in-place raw-to-normalized writes are rejected.
+
+Replacement is atomic **per file** on the destination filesystem, not across a
+UTC-day partition. A successful earlier file keeps its update, the failed file
+keeps its prior bytes, and later files, analysis and reporting are not run.
+The check does not cover abrupt process termination, power-loss durability,
+concurrent writers, or deployed service permissions. It uses only scratch data.
+
 ## Aggregate analysis status regression (CO-OBS-001)
 
 Run `python -m pytest tests/test_pipeline_analysis_status.py -v` and

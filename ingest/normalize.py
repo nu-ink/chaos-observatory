@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import argparse
 import json
+import stat
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Dict, Iterable, Optional
 
 if __package__ in (None, ""):
@@ -21,12 +23,27 @@ def read_jsonl(path: Path) -> Iterable[Dict]:
 
 
 def write_jsonl(path: Path, rows: Iterable[Dict]) -> int:
-    count = 0
+    """Stream to a sibling staging directory before replacing one output file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-            count += 1
+    # Preserve the old behavior of writing through an existing destination symlink.
+    path = path.resolve()
+    try:
+        mode = path.stat().st_mode
+    except FileNotFoundError:
+        mode = None
+    if mode is not None and not stat.S_ISREG(mode):
+        raise ValueError(f"Normalized output must be a regular file: {path}")
+
+    count = 0
+    with TemporaryDirectory(prefix=".normalize-", dir=path.parent) as staging:
+        staged = Path(staging) / "output"
+        with staged.open("x", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                count += 1
+        if mode is not None:
+            staged.chmod(mode & 0o777)
+        staged.replace(path)
     return count
 
 
@@ -144,6 +161,9 @@ def normalize_row(row: Dict) -> Dict:
 
 
 def normalize_file(inp: Path, out: Path) -> int:
+    if inp.resolve() == out.resolve():
+        raise ValueError("Raw input and normalized output must be different files")
+
     def unique_rows() -> Iterable[Dict]:
         seen: set[tuple[str, str]] = set()
         for raw in read_jsonl(inp):

@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-20
+
+- CO-DATA-004: stage normalized JSONL before replacing one destination at a time. Failed replays preserve the prior file and stop later pipeline stages. [Offline checks](TESTING.md#preserve-normalized-output-on-failed-replay-co-data-004) cover malformed input, failed replacement, cleanup, deterministic success and the limits of per-file replacement.
+
 ## 2026-12-19
 
 - CO-ING-004: record the newest usable per-feed publication time in terminal collection logs without changing ingestion, reports or registry. [Offline tests](TESTING.md#per-feed-freshness-evidence-co-ing-004) cover date offsets, item caps, unusable dates and update-only Atom entries. No alert policy or historical state.
