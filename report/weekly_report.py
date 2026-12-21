@@ -28,11 +28,18 @@ import argparse
 import json
 import math
 import re
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple
+
+if __package__ in (None, ""):
+    # Preserve the supported `python report/weekly_report.py` checkout entry point.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from chaos_observatory.atomic_output import atomic_text_writer
 
 if TYPE_CHECKING:
     from ingest.rss_collector import CollectionSummary
@@ -645,7 +652,8 @@ def main(argv=None, *, collection: CollectionSummary | None = None) -> int:
     )
 
     out_path = outdir / "weekly_report.md"
-    out_path.write_text(report_md, encoding="utf-8")
+    with atomic_text_writer(out_path, staging_prefix=".weekly-report-") as output:
+        output.write(report_md)
 
     print(
         json.dumps(

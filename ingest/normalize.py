@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 import argparse
 import json
-import stat
+import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import Any, Dict, Iterable, Optional
 
 if __package__ in (None, ""):
     # Preserve the supported `python ingest/normalize.py` checkout entry point.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from text_cleaning import NORMALIZATION_VERSION, clean_text
 else:
     from .text_cleaning import NORMALIZATION_VERSION, clean_text
+
+
+from chaos_observatory.atomic_output import atomic_text_writer
 
 
 def read_jsonl(path: Path) -> Iterable[Dict]:
@@ -25,25 +28,11 @@ def read_jsonl(path: Path) -> Iterable[Dict]:
 def write_jsonl(path: Path, rows: Iterable[Dict]) -> int:
     """Stream to a sibling staging directory before replacing one output file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Preserve the old behavior of writing through an existing destination symlink.
-    path = path.resolve()
-    try:
-        mode = path.stat().st_mode
-    except FileNotFoundError:
-        mode = None
-    if mode is not None and not stat.S_ISREG(mode):
-        raise ValueError(f"Normalized output must be a regular file: {path}")
-
     count = 0
-    with TemporaryDirectory(prefix=".normalize-", dir=path.parent) as staging:
-        staged = Path(staging) / "output"
-        with staged.open("x", encoding="utf-8") as f:
-            for row in rows:
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                count += 1
-        if mode is not None:
-            staged.chmod(mode & 0o777)
-        staged.replace(path)
+    with atomic_text_writer(path, staging_prefix=".normalize-") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            count += 1
     return count
 
 

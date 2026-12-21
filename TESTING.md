@@ -502,3 +502,19 @@ The schema validator was installed only into an ignored temporary tooling target
 application dependencies and Python source are unchanged. Engineering validation is
 complete on the supplied independent evidence and local checks; deployment/integration
 approval, raw campaign validation and source-health follow-up remain separate.
+
+
+## Atomic weekly report publication (CO-REP-001)
+
+Run `python -m pytest -q tests/test_weekly_report_atomic.py tests/test_normalize_atomic.py`.
+Offline fault injection writes a prefix and raises an I/O error. The reporter
+must retain the prior Markdown byte-for-byte (or leave no report if none
+existed), remove its staging data, and emit no `weekly_report_written` event.
+The success case checks rendered text, ordinary permissions on POSIX, and the
+unchanged event payload. Both documented Python script entry points are tested
+without relying on an editable installation. Normalization regressions check
+the shared staging helper independently.
+
+Publication is atomic for one file on a supporting filesystem. This does not
+provide cross-stage rollback, concurrent-writer coordination, preservation of
+hard links or extended permissions, or durability after power loss.

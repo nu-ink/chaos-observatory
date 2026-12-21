@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-21
+
+- CO-REP-001: publish weekly Markdown only after the full file has been written and closed. A failed write leaves the previous report intact and emits no publication event. The report and normalizer share the same staging helper; report content and paths are unchanged. See [offline tests](TESTING.md#atomic-weekly-report-publication-co-rep-001).
+
 ## 2026-12-20
 
 - CO-DATA-004: stage normalized JSONL before replacing one destination at a time. Failed replays preserve the prior file and stop later pipeline stages. [Offline checks](TESTING.md#preserve-normalized-output-on-failed-replay-co-data-004) cover malformed input, failed replacement, cleanup, deterministic success and the limits of per-file replacement.
