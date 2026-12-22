@@ -518,3 +518,22 @@ the shared staging helper independently.
 Publication is atomic for one file on a supporting filesystem. This does not
 provide cross-stage rollback, concurrent-writer coordination, preservation of
 hard links or extended permissions, or durability after power loss.
+
+
+## Reproducible weekly report rankings (CO-REP-002)
+
+Run `python -m pytest -q tests/test_weekly_report_ranking.py`. The fixture
+contains 32 current sources and terms and 17 baseline-only terms, all tied
+within their own ranking. Separate report processes load equivalent JSONL
+partitions created in opposite order (simulating reconstruction) with two
+`PYTHONHASHSEED` values. Fixing the report clock isolates ranking from
+the intentionally time-dependent generation timestamp. Require identical
+Markdown and the exact 25 source, 30 top-term, 25 drift and 15 silence
+rows, with tied entries selected by ascending label or term. A second
+test checks mixed counts and scores to confirm primary descending rank
+is retained. Before the fix both tests failed, despite equal input counts.
+
+This test covers weekly Markdown ranking only. It does not establish
+byte-identical reports for different generation timestamps, analyzer CLI
+determinism, or filesystem backup/recovery. No corpus migration or
+production performance benchmark was performed.

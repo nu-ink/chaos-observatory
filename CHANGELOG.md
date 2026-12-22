@@ -2,6 +2,10 @@
 
 Record completed changes only. Entries use UTC dates, newest first. Link to a commit or test evidence where available.
 
+## 2026-12-22
+
+- CO-REP-002: make weekly report ranking cutoffs reproducible across JSONL file order and Python hash seeds. Equal source counts, term counts, drift scores and baseline silence counts use ascending labels or terms as tie-breakers. Thresholds, primary scores and report caps are unchanged. See [offline ranking regressions](TESTING.md#reproducible-weekly-report-rankings-co-rep-002).
+
 ## 2026-12-21
 
 - CO-REP-001: publish weekly Markdown only after the full file has been written and closed. A failed write leaves the previous report intact and emits no publication event. The report and normalizer share the same staging helper; report content and paths are unchanged. See [offline tests](TESTING.md#atomic-weekly-report-publication-co-rep-001).

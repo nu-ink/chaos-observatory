@@ -25,6 +25,7 @@ Notes:
 from __future__ import annotations
 
 import argparse
+import heapq
 import json
 import math
 import re
@@ -33,7 +34,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Iterable, List, Mapping, Optional, Tuple
 
 if __package__ in (None, ""):
     # Preserve the supported `python report/weekly_report.py` checkout entry point.
@@ -270,11 +271,23 @@ def term_counts(docs: List[Doc]) -> Counter:
     return c
 
 
+def ranked_counts(
+    counts: Mapping[str, int], limit: int | None = None
+) -> List[Tuple[str, int]]:
+    """Rank by descending count, then ascending label for reproducible cutoffs."""
+    def key(item: Tuple[str, int]) -> Tuple[int, str]:
+        return -item[1], item[0]
+
+    if limit is not None:
+        return heapq.nsmallest(limit, counts.items(), key=key)
+    return sorted(counts.items(), key=key)
+
+
 def volume_by_source(docs: List[Doc]) -> Dict[str, int]:
     c: Dict[str, int] = defaultdict(int)
     for d in docs:
         c[d.source_label] += 1
-    return dict(sorted(c.items(), key=lambda kv: kv[1], reverse=True))
+    return dict(ranked_counts(c))
 
 
 def sentiment_index(docs: List[Doc]) -> Dict[str, float]:
@@ -349,7 +362,7 @@ def drift_terms(
             continue
         score = math.log1p(c) - math.log1p(b)
         rows.append((t, score, c, b))
-    rows.sort(key=lambda x: x[1], reverse=True)
+    rows.sort(key=lambda row: (-row[1], row[0]))
     return rows[:top_n]
 
 
@@ -360,7 +373,7 @@ def silence_terms(
     Terms that were frequent in baseline but effectively absent now.
     """
     rows = []
-    for t, b in baseline.most_common():
+    for t, b in ranked_counts(baseline):
         if b < min_baseline:
             break
         if current.get(t, 0) == 0:
@@ -413,7 +426,7 @@ def build_report(
 
     base_terms = term_counts(docs_baseline) if docs_baseline else Counter()
 
-    top_terms = cur_terms.most_common(30)
+    top_terms = ranked_counts(cur_terms, limit=30)
     drift = drift_terms(cur_terms, base_terms, top_n=25) if docs_baseline else []
     silence = silence_terms(cur_terms, base_terms, top_n=15) if docs_baseline else []
 
