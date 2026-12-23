@@ -23,6 +23,27 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class TestScheduling:
+    @pytest.mark.skipif(
+        shutil.which("systemd-analyze") is None, reason="requires systemd host"
+    )
+    def test_systemd_verifies_inert_units(self, tmp_path):
+        service = tmp_path / "scout.service"
+        service.write_text(
+            (ROOT / "systemd/scout.service")
+            .read_text()
+            .replace(
+                "/opt/chaos-observatory/current/.venv/bin/python", "/usr/bin/true", 1
+            ),
+            encoding="utf-8",
+        )
+        timer = tmp_path / "scout.timer"
+        timer.write_bytes((ROOT / "systemd/scout.timer").read_bytes())
+        subprocess.run(
+            ["systemd-analyze", "verify", "--man=no", str(service), str(timer)],
+            check=True,
+            capture_output=True,
+        )
+
     def test_timer(self):
         unit = configparser.ConfigParser(interpolation=None)
         unit.read(ROOT / "systemd/scout.timer")
