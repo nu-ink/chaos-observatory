@@ -1,0 +1,7 @@
+# Dedicated Scout runtime closure; install the tested project wheel with --no-deps.
+# The independent ML pipeline is not imported or installed by Scout operations.
+requests>=2.32.3
+feedparser>=6.0.11
+defusedxml>=0.7.1
+PyYAML>=6.0.1
+filelock>=3.13.0

@@ -1,0 +1,17 @@
+workers: 2
+per_host_concurrency: 1
+per_host_cooldown_seconds: 2
+request_timeout_seconds: 15
+max_requests_per_campaign: 100
+max_candidates_per_campaign: 50
+max_response_bytes: 5242880
+max_compressed_bytes: 5242880
+max_entries_per_feed: 200
+max_redirects: 3
+max_retries: 2
+retry_backoff_seconds: 2
+max_retry_after_seconds: 300
+approved_domains:
+  - www.nasa.gov
+conventional_paths: []
+source_registry: /etc/chaos/source-registry.yaml
