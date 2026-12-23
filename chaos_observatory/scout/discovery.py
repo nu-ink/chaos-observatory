@@ -269,6 +269,7 @@ def discover(seeds: list[dict], fetcher, config, now) -> tuple[list[Candidate], 
     summary = {
         "approved_seeds": 0,
         "publisher_pages_examined": 0,
+        "publisher_pages_succeeded": 0,
         "errors": [],
         "candidate_limit_reached": False,
         "duplicate_discoveries": 0,
@@ -291,6 +292,7 @@ def discover(seeds: list[dict], fetcher, config, now) -> tuple[list[Candidate], 
                 summary["publisher_pages_examined"] += 1
                 if response.status != 200:
                     raise ScoutError("publisher_page_http_failure")
+                summary["publisher_pages_succeeded"] += 1
                 try:
                     root = safe_xml(response.body)
                     direct_feed = root.tag in FEED_TYPES
@@ -336,7 +338,10 @@ def discover(seeds: list[dict], fetcher, config, now) -> tuple[list[Candidate], 
                     # Only explicit publisher seeds can authorize these bounded probes.
                     conventional.append(urljoin(seed["url"], path))
             except ScoutError as error:
-                summary["errors"].append({"reason": error.code})
+                record = {"reason": error.code}
+                if error.code == "publisher_page_http_failure":
+                    record["http_status"] = response.status
+                summary["errors"].append(record)
                 continue
         for url, discovery_method in (
             [(url, method) for url in urls]

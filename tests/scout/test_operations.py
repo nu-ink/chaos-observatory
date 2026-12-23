@@ -189,13 +189,19 @@ class TestConfiguration:
             {"invented_limit": 1},
             {"database": "storage/production.db"},
             {"reports": "/outside/scout"},
+            {"probation": {"days": 1}},
+            {"probation": {"minimum_interval_hours": 1}},
+            {"probation": {"minimum_distinct_dates": 1}},
+            {"probation": {"minimum_identity_coverage": 0.1}},
         ],
     )
     def test_bad_config(self, operational_files, values):
         from chaos_observatory.scout.operations import check_inputs
 
         config, seeds, workspace = operational_files
-        config.write_text(yaml.safe_dump(values), encoding="utf-8")
+        current = yaml.safe_load(config.read_text(encoding="utf-8"))
+        current.update(values)
+        config.write_text(yaml.safe_dump(current), encoding="utf-8")
         with pytest.raises(ScoutError):
             check_inputs(config, seeds, workspace)
 
@@ -210,6 +216,33 @@ class TestConfiguration:
 
 
 class TestCampaigns:
+    @pytest.mark.parametrize("decision", ["REJECTED", "SUSPENDED", "QUARANTINED"])
+    def test_operational_campaign_preserves_human_hold(
+        self, config, demo_path, clock, decision
+    ):
+        from chaos_observatory.scout.discovery import load_seeds
+        from chaos_observatory.scout.engine import FixtureFetcher
+
+        seeds = load_seeds(demo_path / "seeds.json")
+        engine = Engine(
+            config, fetcher=FixtureFetcher(demo_path, config), now=clock.now
+        )
+        engine.campaign("run", seeds=seeds, operational=True)
+        store = Registry(config.path("database"))
+        row = next(
+            row for row in store.candidates() if row.latest_validation.get("valid")
+        )
+        store.review(row.candidate_id, decision, "human", "reviewed hold", clock.now())
+        before = store.history(row.candidate_id)
+        store.close()
+        engine.campaign("run", seeds=seeds, operational=True)
+        store = Registry(config.path("database"), readonly=True)
+        try:
+            assert store.get(row.candidate_id).lifecycle_status == decision
+            assert store.history(row.candidate_id) == before
+        finally:
+            store.close()
+
     def test_operational_cli_persists_unique_campaigns_and_counts(
         self, operational_files, demo_path, capsys, monkeypatch
     ):
@@ -417,6 +450,103 @@ with store.campaign_lock():
             assert (
                 store.connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
             )
+        finally:
+            store.close()
+
+
+class TestNetworkOperations:
+    @pytest.mark.parametrize(
+        "mode,status,requests",
+        [
+            ("dns", "FAILED", 3),
+            ("timeout", "FAILED", 4),
+            ("429", "DEFERRED", 2),
+            ("500", "FAILED", 4),
+            ("redirect", "COMPLETE", 4),
+            ("off_policy_redirect", "FAILED", 2),
+            ("request_budget", "DEFERRED", 2),
+            ("candidate_budget", "DEFERRED", 3),
+        ],
+    )
+    def test_real_transport_policy_and_campaign_outcome(
+        self, config, clock, rss, mode, status, requests
+    ):
+        import socket
+
+        from chaos_observatory.scout.fetcher import Fetcher
+
+        values = {"per_host_cooldown_seconds": 0}
+        if mode == "request_budget":
+            values["max_requests_per_campaign"] = 2
+        if mode == "candidate_budget":
+            values["max_candidates_per_campaign"] = 1
+        configured = Config(values, workspace=config.workspace)
+
+        def resolver(host, port, **kwargs):
+            if mode == "dns":
+                raise OSError("synthetic DNS failure")
+            return [
+                (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port))
+            ]
+
+        def transport(url, headers, addresses, cfg):
+            if url.endswith("robots.txt"):
+                return Response(url, 404, {}, b"")
+            if url.endswith("/directory"):
+                if mode == "timeout":
+                    raise TimeoutError("synthetic timeout")
+                if mode in {"429", "500"}:
+                    return Response(
+                        url,
+                        int(mode),
+                        {"retry-after": "60"} if mode == "429" else {},
+                        b"",
+                    )
+                if mode in {"redirect", "off_policy_redirect"}:
+                    target = (
+                        "https://sub.publisher.invalid/final"
+                        if mode == "off_policy_redirect"
+                        else "/final"
+                    )
+                    return Response(url, 301, {"location": target}, b"")
+            if url.endswith(("/directory", "/final")):
+                return Response(
+                    url,
+                    200,
+                    {"content-type": "text/html"},
+                    (
+                        b'<link rel="alternate" type="application/rss+xml" href="/one"><a href="/two.rss">RSS</a>'
+                        if mode == "candidate_budget"
+                        else b'<a href="/one.rss">RSS</a>'
+                    ),
+                )
+            return Response(url, 200, {"content-type": "application/rss+xml"}, rss)
+
+        fetcher = Fetcher(
+            configured,
+            allow_live=True,
+            approved_domains={"publisher.invalid"},
+            resolver=resolver,
+            transport=transport,
+            clock=clock.monotonic,
+            pause=clock.pause,
+            now=clock.now,
+        )
+        identifier = Engine(
+            configured, fetcher=fetcher, now=clock.now, fixture_mode=True
+        ).campaign(
+            "run",
+            seeds=[{"url": "https://publisher.invalid/directory", "approved": True}],
+            operational=True,
+        )
+        store = Registry(configured.path("database"), readonly=True)
+        try:
+            campaign = next(
+                row for row in store.campaigns() if row["campaign_id"] == identifier
+            )
+            assert campaign["status"] == status
+            assert campaign["summary"]["requests"] == requests
+            assert all(row.lifecycle_status != "APPROVED" for row in store.candidates())
         finally:
             store.close()
 

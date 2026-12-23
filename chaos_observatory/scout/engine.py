@@ -1,8 +1,11 @@
 """One externally schedulable, bounded campaign with durable partial progress."""
 
 import json
+import os
 import re
+import socket
 import threading
+import time
 import uuid
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +16,7 @@ from .deduplication import canonical_url, overlap_index
 from .discovery import discover
 from .diversity import active_sources, existing_feed_urls, registry_composition
 from .models import Response, ScoutError, utc_now
+from .operations import campaign_outcome
 from .registry import Registry
 from .scoring import evaluate
 from .validation import inspect_feed
@@ -110,18 +114,37 @@ class Engine:
                 {},
             )
 
-    def campaign(self, action: str, *, seeds=None, candidate_id=None, campaign_id=None):
+    def campaign(
+        self,
+        action: str,
+        *,
+        seeds=None,
+        candidate_id=None,
+        campaign_id=None,
+        operational=False,
+    ):
         if action not in {"discover", "validate", "evaluate", "probation", "run"}:
             raise ScoutError("unsupported_campaign_action")
         campaign_id = campaign_id or uuid.uuid4().hex
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", campaign_id):
             raise ScoutError("invalid_campaign_id")
         registry = Registry(self.config.path("database"))
+        started = time.monotonic()
+        initial_requests = self.fetcher.requests if self.fetcher is not None else 0
+        release = os.environ.get("CHAOS_DEPLOYMENT_COMMIT", "")
         summary = {
             "approved_seeds": 0,
             "publisher_pages_examined": 0,
             "candidates_discovered": 0,
+            "new_candidates": 0,
             "candidates_checked": 0,
+            "validations_succeeded": 0,
+            "validation_failures": 0,
+            "retrievals_succeeded": 0,
+            "hostname": socket.gethostname(),
+            "deployment_commit": (
+                release if re.fullmatch(r"[0-9a-f]{40}", release) else None
+            ),
             "evaluated": 0,
             "errors": [],
             "origin": self.origin,
@@ -142,19 +165,26 @@ class Engine:
                             seeds, self.fetcher, self.config, self.now()
                         )
                         summary.update(discovery_summary)
+                        known = {row.candidate_id for row in registry.candidates()}
                         for candidate in candidates:
                             registry.discover(candidate)
+                            summary["new_candidates"] += (
+                                candidate.candidate_id not in known
+                            )
                         summary["candidates_discovered"] = len(candidates)
                     candidates = (
                         [registry.get(candidate_id)]
                         if candidate_id
                         else registry.candidates()
                     )
+                    held = registry.human_holds() if operational else set()
+                    summary["human_holds_skipped"] = len(held)
                     candidates = sorted(
                         (
                             candidate
                             for candidate in candidates
                             if candidate.lifecycle_status != "RETIRED"
+                            and candidate.candidate_id not in held
                         ),
                         key=lambda row: (
                             row.last_checked_at_utc or "",
@@ -202,7 +232,14 @@ class Engine:
                                     ],
                                 )
                                 summary["candidates_checked"] += 1
+                                summary["retrievals_succeeded"] += validation.get(
+                                    "http_status"
+                                ) in {200, 304}
+                                summary["validations_succeeded"] += bool(
+                                    validation.get("valid")
+                                )
                                 if not validation.get("valid"):
+                                    summary["validation_failures"] += 1
                                     summary["errors"].append(
                                         {
                                             "candidate_id": identifier,
@@ -255,15 +292,45 @@ class Engine:
                             )
                             summary["evaluated"] += 1
                     summary["requests"] = (
-                        self.fetcher.requests if self.fetcher is not None else 0
+                        self.fetcher.requests - initial_requests
+                        if self.fetcher is not None
+                        else 0
+                    )
+                    summary["duration_seconds"] = round(time.monotonic() - started, 6)
+                    summary["probation_population"] = sum(
+                        row.lifecycle_status == "PROBATION"
+                        for row in registry.candidates()
+                    )
+                    summary["recommendation_count"] = sum(
+                        row.lifecycle_status == "RECOMMENDED"
+                        for row in registry.candidates()
                     )
                     registry.finish_campaign(
                         campaign_id,
                         self.now(),
                         summary,
-                        status="PARTIAL" if summary["errors"] else "COMPLETE",
+                        status=(
+                            campaign_outcome(summary)
+                            if operational
+                            else ("PARTIAL" if summary["errors"] else "COMPLETE")
+                        ),
                     )
-                except Exception:
+                except Exception as error:
+                    summary["errors"].append(
+                        {
+                            "reason": (
+                                error.code
+                                if isinstance(error, ScoutError)
+                                else "campaign_execution_failure"
+                            )
+                        }
+                    )
+                    summary["requests"] = (
+                        self.fetcher.requests - initial_requests
+                        if self.fetcher is not None
+                        else 0
+                    )
+                    summary["duration_seconds"] = round(time.monotonic() - started, 6)
                     registry.finish_campaign(
                         campaign_id, self.now(), summary, status="FAILED"
                     )
