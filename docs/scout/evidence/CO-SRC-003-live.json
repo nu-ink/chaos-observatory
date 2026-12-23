@@ -1,0 +1,389 @@
+{
+  "campaign": {
+    "campaign_id": "co-src-003-nasa-live",
+    "completed_at_utc": "2026-12-23T02:36:32+00:00",
+    "configuration": {
+      "approved_domains": [],
+      "conventional_paths": [],
+      "coverage_objectives": {
+        "category": {},
+        "region": {}
+      },
+      "database": "data/scout/scout.db",
+      "fingerprinting": {
+        "algorithm": "sha256",
+        "maximum_text_characters": 20000
+      },
+      "max_candidates_per_campaign": 50,
+      "max_compressed_bytes": 5242880,
+      "max_entries_per_feed": 200,
+      "max_redirects": 3,
+      "max_requests_per_campaign": 100,
+      "max_response_bytes": 5242880,
+      "max_retries": 2,
+      "max_retry_after_seconds": 300,
+      "maximum_evidence_age_hours": 48,
+      "minimum_evidence_completeness": 0.9,
+      "overlap_threshold": 0.9,
+      "per_host_concurrency": 1,
+      "per_host_cooldown_seconds": 2,
+      "probation": {
+        "days": 14,
+        "minimum_distinct_dates": 10,
+        "minimum_identity_coverage": 0.95,
+        "minimum_interval_hours": 24,
+        "minimum_observations": 10,
+        "minimum_success_rate": 0.95,
+        "minimum_timestamp_coverage": 0.9
+      },
+      "reports": "reports/scout",
+      "request_timeout_seconds": 15,
+      "retry_backoff_seconds": 2,
+      "schema_version": 1,
+      "source_registry": null,
+      "stale_after_days": 90,
+      "suspension_consecutive_failures": 3,
+      "thresholds": {
+        "excellent": 90,
+        "extended": 70,
+        "investigate": 50,
+        "recommended": 80
+      },
+      "user_agent": "Chaos-Observatory-Scout/1.0 (source research; human-reviewed admission)",
+      "weights": {
+        "cleanliness": 15,
+        "consistency": 5,
+        "geographic": 10,
+        "identity": 10,
+        "metadata": 15,
+        "reliability": 20,
+        "topical": 10,
+        "uniqueness": 15
+      },
+      "workers": 4
+    },
+    "configuration_version": 1,
+    "scoring_version": "scout-1",
+    "started_at_utc": "2026-12-23T02:36:29+00:00",
+    "status": "COMPLETE",
+    "summary": {
+      "approved_seeds": 1,
+      "candidate_limit_reached": false,
+      "candidates_checked": 0,
+      "candidates_discovered": 29,
+      "duplicate_discoveries": 1,
+      "errors": [],
+      "evaluated": 0,
+      "origin": "live",
+      "publisher_pages_examined": 1,
+      "requests": 2,
+      "seeds_deferred": 0
+    }
+  },
+  "comparison": [
+    {
+      "candidate_id": "0038e1c57dc0538a6bd0853791dbee94",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/aeronautics/feed/"
+    },
+    {
+      "candidate_id": "33c95bfa7a38564cf749c0eb9aec9516",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/ames/feed/"
+    },
+    {
+      "candidate_id": "c78ea02fdd60a7d125b62c4ad8c0fd93",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/armstrong-test-facility/feed/"
+    },
+    {
+      "candidate_id": "635758c6415b9887f02e9c107f97adb4",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/armstrong/feed/"
+    },
+    {
+      "candidate_id": "0b7ce3b7e21832283dcc141875e19a1e",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/giss/feed/"
+    },
+    {
+      "candidate_id": "39d4c6c205a6adcba33577f45e21a71e",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/glenn/feed/"
+    },
+    {
+      "candidate_id": "38ec98c1c6f573b030ab772372ce73de",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/goddard/feed/"
+    },
+    {
+      "candidate_id": "326f7a2b5a4084856d57807f98367056",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/hq/feed/"
+    },
+    {
+      "candidate_id": "017f8d3d968b019617a68e53740a238e",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/ivv/feed/"
+    },
+    {
+      "candidate_id": "74d06c8e07fdb3adf9b14af6606e5770",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/johnson/feed/"
+    },
+    {
+      "candidate_id": "b69aae0a8e1d0e49a8a15aeeb27eda19",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/jpl/feed/"
+    },
+    {
+      "candidate_id": "9376b1f4ed17f182aa5cbd06f940fc6f",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/kennedy/feed/"
+    },
+    {
+      "candidate_id": "002ef516b408646cd8cdd9e83d129be8",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/langley/feed/"
+    },
+    {
+      "candidate_id": "78f5b7ef64d95a77821e04acded86718",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/marshall/feed/"
+    },
+    {
+      "candidate_id": "e73b6b7be3446c5fe273e0ed5d463a30",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/michoud/feed/"
+    },
+    {
+      "candidate_id": "4e5aed2148fa08be22ec79ad9b1d4521",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/nssc/feed/"
+    },
+    {
+      "candidate_id": "76d5cd9d7411cf72b4c3f7839e06dd3f",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/stennis/feed/"
+    },
+    {
+      "candidate_id": "0823a44be160bc4018c3aa44ab325518",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/wallops/feed/"
+    },
+    {
+      "candidate_id": "dfe024380dadec281fce16c8b0751876",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/centers-and-facilities/white-sands/feed/"
+    },
+    {
+      "candidate_id": "1801fd5591622d40752268159d918c4c",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor",
+        "html_autodiscovery"
+      ],
+      "url": "https://www.nasa.gov/feed/"
+    },
+    {
+      "candidate_id": "11fb603848f7572106100071f7cf110c",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/feeds/iotd-feed/"
+    },
+    {
+      "candidate_id": "45187e06326deb3cd7bf929720e0dcc2",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/feeds/podcasts/curious-universe"
+    },
+    {
+      "candidate_id": "38dd44413e194d1cd263f7c4043daefd",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/feeds/podcasts/houston-we-have-a-podcast"
+    },
+    {
+      "candidate_id": "46a44881d3d886cd1049eca475f073ab",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/feeds/podcasts/small-steps-giant-leaps"
+    },
+    {
+      "candidate_id": "bee7b7005bc3ff96b7b1f934ccfe8cbb",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/feeds/podcasts/universo-curioso-de-la-nasa"
+    },
+    {
+      "candidate_id": "2335ab942e092eb4cf4ada9c9c666077",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/missions/artemis/feed/"
+    },
+    {
+      "candidate_id": "a3c1eba4b93de012d1b514cca0b6955f",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/missions/station/feed/"
+    },
+    {
+      "candidate_id": "fe54395766407cd663dc19ebd34d3d92",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/news-release/feed/"
+    },
+    {
+      "candidate_id": "339935132684479c81225892f96a2bb8",
+      "discovered": true,
+      "last_checked_at_utc": null,
+      "lifecycle_status": "DISCOVERED",
+      "methods": [
+        "html_anchor"
+      ],
+      "url": "https://www.nasa.gov/technology/feed/"
+    }
+  ],
+  "csv_rows": 29,
+  "duplicate_csv_rows": 0,
+  "exit_codes": {
+    "discover": 0,
+    "export": 0,
+    "status": 0
+  },
+  "extras": [],
+  "intersection_count": 29,
+  "missing": [],
+  "observations": 0,
+  "unique_csv_urls": 29,
+  "unique_provenance_records": 30
+}
