@@ -123,28 +123,49 @@ def extract_release(archive, digest, commit, target):
             dest.chmod(0o644)
 
 
+def release_member(name):
+    path = PurePosixPath(name)
+    if not path.parts or path.is_absolute() or ".." in path.parts:
+        return False
+    if (
+        path.parts[0]
+        in {"analyze", "chaos_observatory", "ingest", "ml", "report", "storage"}
+        and path.suffix == ".py"
+    ):
+        return True
+    if (
+        name.startswith("chaos_observatory/scout/demo/")
+        and len(path.parts) == 4
+        and path.suffix in {".xml", ".html", ".json"}
+    ):
+        return True
+    return name in {
+        "pyproject.toml",
+        "requirements-scout.txt",
+        "ingest/sources.yaml",
+        "ingest/sources_retry.yaml",
+        "storage/schema.sql",
+        "chaos_observatory/scout/defaults.json",
+        "config/scout-behemoth.example.yaml",
+        "config/reviewed-scout-seeds.example.yaml",
+        "systemd/scout.service",
+        "systemd/scout.timer",
+        "scripts/scout_deployment.py",
+        "scripts/deploy_scout_behemoth.sh",
+        "scripts/verify_scout_behemoth.sh",
+        "scripts/rollback_scout_behemoth.sh",
+    }
+
+
 def package_release(output):
     root = Path(__file__).resolve().parents[1]
     if run("git", "status", "--porcelain", cwd=root).stdout.strip():
         raise ValueError("commit and validate the complete release before packaging")
     commit = run("git", "rev-parse", "HEAD", cwd=root).stdout.strip()
-    allowed = {
-        "analyze",
-        "chaos_observatory",
-        "ingest",
-        "ml",
-        "report",
-        "storage",
-        "config",
-        "systemd",
-        "scripts",
-        "pyproject.toml",
-        "requirements-scout.txt",
-    }
     names = run("git", "ls-files", "-z", cwd=root).stdout.split("\0")
     files = {}
     for name in names:
-        if name and PurePosixPath(name).parts[0] in allowed:
+        if name and release_member(name):
             # Use committed bytes, never a possibly changed working-tree file.
             files[name] = subprocess.check_output(
                 ["git", "show", commit + ":" + name], cwd=root

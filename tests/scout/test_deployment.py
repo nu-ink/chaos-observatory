@@ -44,6 +44,25 @@ def artifact(tmp_path, members=None):
 
 
 class TestDeployment:
+    @pytest.mark.parametrize(
+        "name,included",
+        [
+            ("storage/chaos.db", False),
+            ("storage/scout.db-wal", False),
+            ("ingest/private.key", False),
+            ("config/unreviewed.yaml", False),
+            ("systemd/chaos-observatory.service.ini", False),
+            ("storage/schema.sql", True),
+            ("chaos_observatory/scout/engine.py", True),
+            ("chaos_observatory/scout/demo/publisher.html", True),
+            ("config/reviewed-scout-seeds.example.yaml", True),
+        ],
+    )
+    def test_release_inventory_excludes_runtime_and_unrelated_configuration(
+        self, name, included
+    ):
+        assert deployment().release_member(name) is included
+
     @pytest.mark.parametrize("conflict", ["timer", "cron", None])
     def test_competing_scheduler_fails_closed(self, tmp_path, monkeypatch, conflict):
         module = deployment()
