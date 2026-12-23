@@ -303,6 +303,36 @@ def active():
     }
 
 
+def check_schedulers(layout):
+    inventory = run(
+        "systemctl", "list-unit-files", "*scout*", "--no-legend", "--no-pager"
+    ).stdout
+    if any(
+        line.split()[0] not in {"scout.service", "scout.timer"}
+        for line in inventory.splitlines()
+        if line.strip()
+    ):
+        raise ValueError("unexpected Scout unit requires review before activation")
+    cron_files = [layout.path("etc/crontab")]
+    cron_files.extend(layout.path("etc/cron.d").glob("*"))
+    for user in ("root", "sicada", "chaos-scout"):
+        cron_files.append(layout.path("var/spool/cron/crontabs/" + user))
+    for path in cron_files:
+        if path.is_file() or path.is_symlink():
+            for line in (
+                regular_file(path).decode("utf-8", errors="replace").splitlines()
+            ):
+                if not line.lstrip().startswith("#") and any(
+                    token in line.lower()
+                    for token in (
+                        "chaos_observatory.scout",
+                        "scout.service",
+                        "scout.timer",
+                    )
+                ):
+                    raise ValueError("existing Scout cron activation requires review")
+
+
 def rollback(layout, snapshot, stop_active=False):
     state = json.loads(regular_file(snapshot / "state.json"))
     run("systemctl", "disable", "--now", "scout.timer", check=False)
@@ -370,6 +400,7 @@ validate_inputs(Config(values,workspace=pathlib.Path('/var/lib/chaos-scout')),lo
 
 def deploy(args):
     layout = Layout()
+    check_schedulers(layout)
     for name in (
         "opt/chaos-observatory",
         "opt/chaos-observatory/releases",

@@ -44,6 +44,31 @@ def artifact(tmp_path, members=None):
 
 
 class TestDeployment:
+    @pytest.mark.parametrize("conflict", ["timer", "cron", None])
+    def test_competing_scheduler_fails_closed(self, tmp_path, monkeypatch, conflict):
+        module = deployment()
+        layout = module.Layout(tmp_path / "root")
+        cron = layout.path("etc/cron.d/scout")
+        cron.parent.mkdir(parents=True)
+        cron.write_text(
+            "0 * * * * chaos-scout python -m chaos_observatory.scout run\n"
+            if conflict == "cron"
+            else "# no Scout schedule\n"
+        )
+        units = (
+            "other-scout.timer enabled\n"
+            if conflict == "timer"
+            else "scout.timer enabled\nscout.service static\n"
+        )
+        monkeypatch.setattr(
+            module, "run", lambda *a, **kw: SimpleNamespace(returncode=0, stdout=units)
+        )
+        if conflict:
+            with pytest.raises(ValueError):
+                module.check_schedulers(layout)
+        else:
+            module.check_schedulers(layout)
+
     @pytest.mark.skipif(os.name == "nt", reason="requires Linux release symlinks")
     @pytest.mark.parametrize("running", [False, True])
     def test_full_rollback_preserves_database_and_restores_timer(
