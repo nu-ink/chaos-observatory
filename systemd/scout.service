@@ -1,6 +1,5 @@
-# Reviewed example only; not installed or enabled by development.
 [Unit]
-Description=Chaos Observatory Scout bounded source-research campaign
+Description=Chaos Observatory Scout autonomous discovery campaign
 After=network-online.target
 Wants=network-online.target
 
@@ -8,15 +7,31 @@ Wants=network-online.target
 Type=oneshot
 User=chaos-scout
 Group=chaos-scout
-WorkingDirectory=/opt/chaos-observatory
-ExecStart=/opt/chaos-observatory/.venv/bin/python -m chaos_observatory.scout run --config /etc/chaos/scout.yaml --workspace /var/lib/chaos-scout --source-registry /opt/chaos-observatory/ingest/sources.yaml --seed-file /etc/chaos/reviewed-scout-seeds.yaml --allow-live
+WorkingDirectory=/opt/chaos-observatory/current
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/opt/chaos-observatory/current/release.env
+ExecStart=/opt/chaos-observatory/current/.venv/bin/python -m chaos_observatory.scout run --operational --config /etc/chaos/scout.yaml --workspace /var/lib/chaos-scout --seed-file /etc/chaos/reviewed-scout-seeds.yaml --allow-live
 TimeoutStartSec=45min
-RuntimeMaxSec=45min
+TimeoutStopSec=60s
 KillMode=control-group
+Restart=no
+SuccessExitStatus=2
+UMask=0027
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CPUAccounting=true
+MemoryAccounting=true
 ReadWritePaths=/var/lib/chaos-scout
 StandardOutput=journal
 StandardError=journal

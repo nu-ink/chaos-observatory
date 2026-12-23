@@ -33,6 +33,14 @@ flowchart LR
 | `engine` | One bounded campaign; main-thread SQLite writes, injected fixture transport and interruption recovery |
 | `recommendations`, `reporting` | Read-only ranking and vacancy matching, deterministic redacted review artifacts |
 | `cli`, `__main__` | Explicit commands and nonzero fatal-error exits |
+| `operations` | Reviewed operational preflight, scheduled-run outcome mapping and verified SQLite backups; reuses the existing engine |
+
+CO-SRC-004 adds a systemd-only two-hour UTC activation of the existing oneshot
+engine. Versioned read-only releases/configuration are separate from the persistent
+workspace. Operational runs retain human holds and existing qualification gates;
+no recurring daemon or second registry is introduced. See
+[Behemoth operations](BEHEMOTH_OPERATIONS.md), [recovery](BEHEMOTH_RECOVERY.md) and
+[actual validation/deployment status](CO-SRC-004.md).
 
 Existing feedparser, PyYAML and filelock dependencies are reused and now declared
 in wheel metadata because the installed Scout needs them. The scheduler's hostname

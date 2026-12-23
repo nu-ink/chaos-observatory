@@ -14,6 +14,7 @@ from .diversity import active_sources
 from .engine import Engine, FixtureFetcher, approved_seed_domains
 from .fetcher import Fetcher
 from .models import ScoutError, stable_id, utc_now, utc_stamp
+from .operations import EXIT_CODES, validate_inputs
 from .recommendations import ranked_candidates, vacancy_proposals
 from .registry import Registry
 from .reporting import (
@@ -42,6 +43,8 @@ def parser():
         command = commands.add_parser(name, parents=[common])
         command.add_argument("--campaign-id")
         command.add_argument("--candidate-id")
+        if name == "run":
+            command.add_argument("--operational", action="store_true")
         if name in {"discover", "run", "demo"}:
             command.add_argument("--seed-file", "--candidate-file", type=Path)
             command.add_argument("--url", action="append", default=[])
@@ -147,6 +150,19 @@ def main(argv=None):
                 {"url": url, "kind": "page", "approved": True}
                 for url in getattr(args, "page", [])
             )
+            operational = getattr(args, "operational", False)
+            if operational:
+                if (
+                    not getattr(args, "config", None)
+                    or not getattr(args, "seed_file", None)
+                    or workspace is None
+                    or args.url
+                    or args.page
+                    or args.candidate_id
+                    or args.campaign_id
+                ):
+                    raise ScoutError("explicit_operational_inputs_required")
+                validate_inputs(config, seeds)
             fixture_dir = getattr(args, "fixture_dir", None)
             if args.command == "demo":
                 fixture_dir = Path(str(files(__package__).joinpath("demo")))
@@ -175,6 +191,7 @@ def main(argv=None):
                 seeds=seeds,
                 candidate_id=args.candidate_id,
                 campaign_id=args.campaign_id,
+                operational=operational,
             )
             registry = Registry(config.path("database"), readonly=True)
             try:
@@ -190,11 +207,12 @@ def main(argv=None):
                         "registry_totals": report["registry_totals"],
                         "reports": [str(path) for path in paths],
                         "workspace": str(config.workspace),
+                        "campaign": report["campaign"],
                     }
                 )
             finally:
                 registry.close()
-            return 0
+            return EXIT_CODES.get(report["campaign"]["status"], 1) if operational else 0
         writable = args.command in {"review", "classify"} or (
             args.command == "vacancies" and (args.retire_source or args.resolve_with)
         )
@@ -360,4 +378,9 @@ def main(argv=None):
             else "scout_input_or_storage_error"
         )
         print(json.dumps({"error": code}), file=sys.stderr)
-        return 1
+        return (
+            75
+            if code == "campaign_already_running"
+            and getattr(args, "operational", False)
+            else 1
+        )

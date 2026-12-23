@@ -144,6 +144,23 @@ class Registry:
             )
         ]
 
+    def human_holds(self) -> set[str]:
+        """The latest human hold remains until an explicit operator reevaluation."""
+        decisions = {}
+        for row in self.connection.execute(
+            "SELECT payload FROM decisions ORDER BY rowid"
+        ):
+            payload = json.loads(row[0])
+            if "candidate_id" in payload and "decision" in payload:
+                decisions[payload["candidate_id"]] = payload["decision"]
+        return {
+            row.candidate_id
+            for row in self.candidates()
+            if row.lifecycle_status
+            in {"REJECTED", "SUSPENDED", "QUARANTINED", "RETIRED"}
+            and decisions.get(row.candidate_id) == row.lifecycle_status
+        }
+
     def get(self, candidate_id: str) -> Candidate:
         row = self.connection.execute(
             "SELECT payload FROM candidates WHERE id=?", (candidate_id,)

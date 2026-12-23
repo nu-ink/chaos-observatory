@@ -1,0 +1,5 @@
+# CO-SRC-004 authorizes this publisher PAGE only; no candidate endpoints are seeds.
+seeds:
+  - url: https://www.nasa.gov/rss-feeds/
+    kind: page
+    approved: true

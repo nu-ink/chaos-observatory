@@ -1,0 +1,27 @@
+Normalized form: *-*-* 00/2:00:00 UTC
+    Next elapse: Wed 2026-12-23 00:00:00 UTC
+       From now: 3h 10min ago
+   Iteration #2: Wed 2026-12-23 02:00:00 UTC
+       From now: 1h 10min ago
+   Iteration #3: Wed 2026-12-23 04:00:00 UTC
+       From now: 49min left
+   Iteration #4: Wed 2026-12-23 06:00:00 UTC
+       From now: 2h 49min left
+   Iteration #5: Wed 2026-12-23 08:00:00 UTC
+       From now: 4h 49min left
+   Iteration #6: Wed 2026-12-23 10:00:00 UTC
+       From now: 6h left
+   Iteration #7: Wed 2026-12-23 12:00:00 UTC
+       From now: 8h left
+   Iteration #8: Wed 2026-12-23 14:00:00 UTC
+       From now: 10h left
+   Iteration #9: Wed 2026-12-23 16:00:00 UTC
+       From now: 12h left
+  Iteration #10: Wed 2026-12-23 18:00:00 UTC
+       From now: 14h left
+  Iteration #11: Wed 2026-12-23 20:00:00 UTC
+       From now: 16h left
+  Iteration #12: Wed 2026-12-23 22:00:00 UTC
+       From now: 18h left
+  Iteration #13: Thu 2026-12-24 00:00:00 UTC
+       From now: 20h left

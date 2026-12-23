@@ -148,16 +148,15 @@ For optional volume concentration, `report --historical-measurements measurement
 accepts the documented [scoring input](SCORING.md). No token/document distribution is
 inferred from source counts.
 
-## Scheduling proposal, recovery and logs
+## Autonomous scheduling, recovery and logs
 
-Example service/timer files are `systemd/scout.service` and `systemd/scout.timer`.
-They are templates only: no service or timer is installed, started or enabled.
-Review users, absolute paths, permissions, the virtual environment, seed approvals,
-network policy and timeout before deployment. The example daily schedule is 03:30
-UTC with randomized delay; it is a proposal. Daily retrieval is appropriate for
-normal probation's 24-hour independent spacing. For hundreds of candidates, increase
-responsible budgets or review disjoint cohorts/cadences; ten observations across
-fourteen days cannot be promised when the cap prevents daily checking.
+CO-SRC-004 updates `systemd/scout.service` and `scout.timer` for operational runs
+every two hours in UTC, using versioned releases and a dedicated persistent workspace.
+See [installation and monitoring](BEHEMOTH_OPERATIONS.md),
+[backup and rollback](BEHEMOTH_RECOVERY.md), and [measured status](CO-SRC-004.md).
+Importing or installing the package still starts nothing. Unit templates do not
+prove deployment. Two-hour observations retain normal probation's 24-hour spacing,
+ten independent dates/checks and fourteen-day span; no qualification gate is relaxed.
 
 Use a dedicated least-privileged account, read-only source/config paths and a writable
 Scout workspace. Journal stdout/stderr, inspect nonzero service exits and PARTIAL

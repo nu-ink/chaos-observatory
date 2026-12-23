@@ -1,0 +1,105 @@
+{
+  "artifact": {
+    "artifact_wheel_sha256": "4ed6e3f91d7fb066d503ff4d2a5840172068ae69f0591d10c7819d84976e598d",
+    "bytes": 491520,
+    "filename": "co-src-004-release-6e80427.tar",
+    "installed_offline_cli": "passed on Ubuntu x86_64, networking disabled",
+    "sha256": "34863a56ff5e439b37b4d8b3a79a2d5fadf753d071a1a562e77dbb8f2f83ce30",
+    "verified_source_files": 71
+  },
+  "base_commit": "09b33c29318d1b81746330c1329283bb67d0a28c",
+  "baseline": {
+    "commit": "09b33c29318d1b81746330c1329283bb67d0a28c",
+    "failed": 0,
+    "passed": 427,
+    "platform": "Windows / CPython 3.11.1",
+    "pytest_seconds": 37.6,
+    "skipped": 0
+  },
+  "behemoth": {
+    "autonomous_execution_verified": false,
+    "blockers": [
+      "Windows SSH: No ED25519 host key is known for behemoth.local and you have requested strict checking. Host key verification failed.",
+      "Ubuntu SSH: Could not resolve hostname behemoth.local: Name or service not known",
+      "Ubuntu SSH to 192.168.1.61: No ED25519 host key is known for 192.168.1.61 and you have requested strict checking. Host key verification failed."
+    ],
+    "deployed_commit": null,
+    "deployment_performed": false,
+    "hostname_verified": false,
+    "live_campaign": null,
+    "reboot_performed": false,
+    "timer_state": null
+  },
+  "calendar": {
+    "expression": "*-*-* 00/2:00:00 UTC",
+    "fixed_base_time": "2026-12-22 23:59:59 UTC",
+    "interval_seconds": 7200,
+    "slots_per_utc_day": 12,
+    "verified_successive_activations": 13
+  },
+  "disposition": "VALIDATED \u2014 DEPLOYMENT BLOCKED",
+  "linux": {
+    "architecture": "x86_64",
+    "distribution": "Ubuntu 24.04.2 LTS",
+    "failed": 0,
+    "kernel": "5.15.167.4-microsoft-standard-WSL2",
+    "new_test_selections": {
+      "tests.scout.test_deployment.TestDeployment": 29,
+      "tests.scout.test_operations.TestCampaigns": 10,
+      "tests.scout.test_operations.TestConfiguration": 18,
+      "tests.scout.test_operations.TestNetworkOperations": 8,
+      "tests.scout.test_operations.TestPersistence": 2,
+      "tests.scout.test_operations.TestProbation": 5,
+      "tests.scout.test_operations.TestScheduling": 4
+    },
+    "passed": 503,
+    "pytest_seconds": 19.34,
+    "python": "3.12.3",
+    "skipped": 0,
+    "transport_security_tests": 52,
+    "warnings": [
+      "Pre-existing datetime.utcnow deprecation in ml/ml_sentiment_shift.py:515"
+    ],
+    "wheel_sha256": "0a93825f7a4b20a5d55d49574c62c35b63ef9e83924d365ce3b59143ace08448"
+  },
+  "release_commit": "6e804277523a9eae181c329f7c9907f23c2cd6c6",
+  "windows": {
+    "architecture": "AMD64",
+    "failed": 0,
+    "passed": 496,
+    "pytest_seconds": 40.18,
+    "python": "3.11.1",
+    "skip_reasons": [
+      {
+        "reason": "requires Linux release symlinks",
+        "test": "tests.scout.test_deployment.TestDeployment::test_full_rollback_preserves_database_and_restores_timer[False]"
+      },
+      {
+        "reason": "requires Linux release symlinks",
+        "test": "tests.scout.test_deployment.TestDeployment::test_full_rollback_preserves_database_and_restores_timer[True]"
+      },
+      {
+        "reason": "symlink creation unavailable on this host",
+        "test": "tests.scout.test_deployment.TestDeployment::test_parent_symlink_configuration_is_refused"
+      },
+      {
+        "reason": "symlink creation unavailable on this host",
+        "test": "tests.scout.test_deployment.TestDeployment::test_symlink_configuration_is_refused"
+      },
+      {
+        "reason": "requires Linux permission semantics",
+        "test": "tests.scout.test_deployment.TestDeployment::test_actual_readonly_preflight_permission_failure"
+      },
+      {
+        "reason": "requires systemd host",
+        "test": "tests.scout.test_operations.TestScheduling::test_systemd_verifies_inert_units"
+      },
+      {
+        "reason": "requires systemd host",
+        "test": "tests.scout.test_operations.TestScheduling::test_actual_calendar_has_thirteen_two_hour_triggers"
+      }
+    ],
+    "skipped": 7,
+    "wheel_sha256": "2415c804be1fde48c50d95ae2248414651c8fe6f1e58e39e402b1a03b2ce222c"
+  }
+}
